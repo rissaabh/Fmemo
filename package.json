@@ -26,10 +26,12 @@
     },
     "files": [
       "dist/**/*",
+      "assets/**/*",
       "package.json",
       "LICENSE"
     ],
     "win": {
+      "icon": "assets/icon.ico",
       "target": [
         "nsis",
         "portable"
@@ -42,6 +44,7 @@
       "shortcutName": "Fmemo"
     },
     "linux": {
+      "icon": "assets/icon.png",
       "category": "Utility",
       "target": [
         "AppImage",

@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { Menu, nativeImage, Tray } from 'electron';
 import { APP_NAME } from '../shared/constants';
 
@@ -12,7 +14,15 @@ export interface TrayCallbacks {
 }
 
 function createTrayIcon(): Electron.NativeImage {
-  // Simple 16x16 local teal rounded-square bitmap (zero external files or network calls).
+  const iconPath = path.join(__dirname, '..', '..', 'assets', 'icon.png');
+  if (fs.existsSync(iconPath)) {
+    const img = nativeImage.createFromPath(iconPath);
+    if (!img.isEmpty()) {
+      return img.resize({ width: 16, height: 16 });
+    }
+  }
+
+  // Fallback 16x16 local bitmap if assets/icon.png is unavailable.
   const size = 16;
   const buf = Buffer.alloc(size * size * 4);
   for (let y = 0; y < size; y++) {

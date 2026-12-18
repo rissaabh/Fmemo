@@ -288,12 +288,21 @@ function createOverlayWindow(): BrowserWindow {
 }
 
 function createEditorWindow(): BrowserWindow {
+  const iconPath = path.join(
+    __dirname,
+    '..',
+    '..',
+    'assets',
+    process.platform === 'win32' ? 'icon.ico' : 'icon.png'
+  );
+
   const win = new BrowserWindow({
     width: 1060,
     height: 720,
     minWidth: 800,
     minHeight: 560,
     title: `${APP_NAME} Editor`,
+    icon: fs.existsSync(iconPath) ? iconPath : undefined,
     show: false,
     autoHideMenuBar: true,
     backgroundColor: '#f3f9f8',
