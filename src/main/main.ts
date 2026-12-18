@@ -321,6 +321,14 @@ function createEditorWindow(): BrowserWindow {
   win.once('ready-to-show', () => {
     if (!win.isDestroyed()) {
       win.show();
+      win.focus();
+    }
+  });
+
+  win.webContents.on('did-finish-load', () => {
+    if (!win.isDestroyed() && !win.isVisible()) {
+      win.show();
+      win.focus();
     }
   });
 
