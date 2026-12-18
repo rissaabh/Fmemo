@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'"
+    />
+    <title>Fmemo Overlay</title>
+    <link rel="stylesheet" href="./overlay.css" />
+  </head>
+  <body>
+    <div id="mode-pill" class="mode-pill hidden">
+      <span>Move / Resize Mode — drag notes or ◢ corner, click ⋯ to customize</span>
+      <button id="done-btn" type="button" class="done-btn">Done / Click-through</button>
+    </div>
+
+    <main id="overlay-root" class="overlay-root" aria-live="polite"></main>
+
+    <div id="overlay-menu" class="quick-menu hidden" role="menu" aria-label="Customize note">
+      <div class="qm-head">Note Color &amp; Options</div>
+      <label class="qm-field" for="oqm-hue">
+        <span>Color Hue</span>
+        <input id="oqm-hue" class="hue-slider" type="range" min="0" max="360" step="1" />
+      </label>
+      <div class="qm-colors">
+        <label class="color-chip" for="oqm-text">
+          <input id="oqm-text" type="color" />
+          <span>Text</span>
+        </label>
+        <label class="color-chip" for="oqm-bg">
+          <input id="oqm-bg" type="color" />
+          <span>BG</span>
+        </label>
+        <label class="color-chip" for="oqm-border">
+          <input id="oqm-border" type="color" />
+          <span>Border</span>
+        </label>
+      </div>
+      <label class="qm-field" for="oqm-opacity">
+        <span>Opacity</span>
+        <input id="oqm-opacity" type="range" min="5" max="100" step="1" />
+      </label>
+      <button id="oqm-border-toggle" type="button" class="qm-item">
+        <span>Light Border</span>
+        <strong id="oqm-border-state">ON</strong>
+      </button>
+      <button id="oqm-front" type="button" class="qm-item">
+        <span>Bring to Front</span>
+        <span>↑</span>
+      </button>
+      <button id="oqm-back" type="button" class="qm-item">
+        <span>Send to Back</span>
+        <span>↓</span>
+      </button>
+      <button id="oqm-edit" type="button" class="qm-item">
+        <span>Open in Editor</span>
+        <span>↗</span>
+      </button>
+      <button id="oqm-delete" type="button" class="qm-item qm-danger">
+        <span>Delete note</span>
+        <span>×</span>
+      </button>
+    </div>
+
+    <script type="module" src="./overlay.js"></script>
+  </body>
+</html>

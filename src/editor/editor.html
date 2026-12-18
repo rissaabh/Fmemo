@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'"
+    />
+    <title>Fmemo Editor</title>
+    <link rel="stylesheet" href="./editor.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">CC</span>
+          <span>Fmemo Editor</span>
+          <nav class="tab-bar" aria-label="Editor views">
+            <button id="tab-notes-btn" type="button" class="tab-btn active">Notes</button>
+            <button id="tab-history-btn" type="button" class="tab-btn">History</button>
+          </nav>
+        </div>
+        <div class="topbar-controls">
+          <label class="inline-slider" for="global-opacity">
+            <span>Overlay Opacity</span>
+            <input id="global-opacity" type="range" min="5" max="100" step="1" />
+            <strong id="global-opacity-val">100%</strong>
+          </label>
+          <button id="move-resize-btn" type="button" class="btn btn-primary">
+            Move / Resize
+          </button>
+          <button id="toggle-overlay-btn" type="button" class="btn btn-active">
+            Overlay ON
+          </button>
+        </div>
+      </header>
+
+      <section class="grading-bar" aria-label="Editor color grading">
+        <span class="grading-label">Editor Grading</span>
+        <label class="grade-control" for="editor-hue">
+          <span>Hue</span>
+          <input id="editor-hue" class="hue-slider" type="range" min="0" max="360" step="1" />
+        </label>
+        <label class="grade-control" for="editor-tone">
+          <span>Tone</span>
+          <input id="editor-tone" class="tone-slider" type="range" min="0" max="100" step="1" />
+        </label>
+        <label class="color-chip" for="editor-accent">
+          <input id="editor-accent" type="color" />
+          <span>Accent</span>
+        </label>
+        <label class="color-chip" for="editor-bg">
+          <input id="editor-bg" type="color" />
+          <span>BG</span>
+        </label>
+        <button id="editor-grade-reset" type="button" class="link-btn grade-reset">
+          Reset
+        </button>
+      </section>
+
+      <div id="notes-workspace" class="workspace">
+        <aside class="sidebar" aria-label="Notes list">
+          <div class="sidebar-head">
+            <h2>Notes</h2>
+            <button id="new-note-btn" type="button" class="btn btn-primary btn-sm">
+              + New
+            </button>
+          </div>
+          <ul id="notes-list" class="notes-list"></ul>
+          <div class="sidebar-footer">
+            <button id="import-json-btn" type="button" class="btn btn-sm">
+              Import JSON
+            </button>
+            <button id="export-json-btn" type="button" class="btn btn-sm">
+              Export JSON
+            </button>
+          </div>
+        </aside>
+
+        <main class="inspector">
+          <div id="empty-state" class="empty-state hidden">
+            <p>No note selected.</p>
+            <button id="empty-new-btn" type="button" class="btn btn-primary">
+              Create your first note
+            </button>
+          </div>
+
+          <div id="inspector-content" class="inspector-content">
+            <div class="inspector-head">
+              <h1 id="inspector-title">Edit Note</h1>
+              <div class="head-actions">
+                <button id="duplicate-btn" type="button" class="btn btn-sm">
+                  Duplicate
+                </button>
+                <button id="delete-btn" type="button" class="btn btn-sm btn-danger">
+                  Delete
+                </button>
+              </div>
+            </div>
+
+            <section class="card">
+              <div class="card-head">
+                <label for="note-text">Note Text</label>
+                <span class="hint">Live preview on overlay</span>
+              </div>
+              <textarea
+                id="note-text"
+                class="textarea"
+                rows="4"
+                placeholder="Write a task, reminder, sentence, or date..."
+              ></textarea>
+            </section>
+
+            <div class="grid-two">
+              <section class="card">
+                <div class="card-head">
+                  <h2>Position &amp; Size</h2>
+                  <button id="reset-right-btn" type="button" class="link-btn">
+                    Reset to Right
+                  </button>
+                </div>
+
+                <div id="minimap" class="minimap" aria-label="Display mini-map (drag to move or resize notes)"></div>
+
+                <div class="layer-row">
+                  <button id="bring-front-btn" type="button" class="btn btn-sm">
+                    Bring to Front
+                  </button>
+                  <button id="send-back-btn" type="button" class="btn btn-sm">
+                    Send to Back
+                  </button>
+                  <span id="display-label" class="sub-hint">Display 1</span>
+                </div>
+
+                <div class="fields-grid">
+                  <label class="field" for="note-x">
+                    <span>X (%)</span>
+                    <input id="note-x" type="number" min="0" max="100" step="1" />
+                  </label>
+                  <label class="field" for="note-y">
+                    <span>Y (%)</span>
+                    <input id="note-y" type="number" min="0" max="100" step="1" />
+                  </label>
+                  <label class="field" for="note-width">
+                    <span>Width (px)</span>
+                    <input id="note-width" type="number" min="120" max="1600" step="10" />
+                  </label>
+                  <label class="field" for="note-height">
+                    <span>Height (px, blank = auto)</span>
+                    <input
+                      id="note-height"
+                      type="number"
+                      min="48"
+                      max="1200"
+                      step="10"
+                      placeholder="auto"
+                    />
+                  </label>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-head">
+                  <h2>Color Grading &amp; Style</h2>
+                </div>
+                <div class="color-pickers-row">
+                  <label class="color-chip" for="note-color">
+                    <input id="note-color" type="color" />
+                    <span>Text</span>
+                  </label>
+                  <label class="color-chip" for="note-bg">
+                    <input id="note-bg" type="color" />
+                    <span>BG</span>
+                  </label>
+                  <label class="color-chip" for="note-border-color">
+                    <input id="note-border-color" type="color" />
+                    <span>Border</span>
+                  </label>
+                </div>
+
+                <label class="slider-row" for="note-hue">
+                  <span>Color Hue</span>
+                  <input id="note-hue" class="hue-slider" type="range" min="0" max="360" step="1" />
+                  <strong id="note-hue-val">186°</strong>
+                </label>
+
+                <label class="field" for="note-font">
+                  <span>Font (system fonts only)</span>
+                  <select id="note-font">
+                    <option value='system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Ubuntu, Cantarell, sans-serif'>
+                      System UI
+                    </option>
+                    <option value='"Segoe UI", "Noto Sans", Arial, sans-serif'>
+                      Clean Sans
+                    </option>
+                    <option value='Georgia, "Times New Roman", serif'>Serif</option>
+                    <option value='"Cascadia Code", "Fira Code", Consolas, monospace'>
+                      Monospace
+                    </option>
+                  </select>
+                </label>
+
+                <label class="slider-row" for="note-opacity">
+                  <span>Opacity</span>
+                  <input id="note-opacity" type="range" min="5" max="100" step="1" />
+                  <strong id="note-opacity-val">88%</strong>
+                </label>
+
+                <label class="slider-row" for="note-font-size">
+                  <span>Font Size</span>
+                  <input id="note-font-size" type="range" min="10" max="48" step="1" />
+                  <strong id="note-font-size-val">15 px</strong>
+                </label>
+
+                <div class="toggle-row">
+                  <button id="toggle-border" type="button" class="pill-btn">
+                    Light Border
+                  </button>
+                  <button id="toggle-soft-bg" type="button" class="pill-btn">
+                    Soft BG
+                  </button>
+                  <button id="toggle-shadow" type="button" class="pill-btn">
+                    Text Shadow
+                  </button>
+                  <button id="toggle-bold" type="button" class="pill-btn">
+                    Bold
+                  </button>
+                </div>
+              </section>
+            </div>
+
+            <div class="grid-two">
+              <section class="card">
+                <div class="card-head">
+                  <h2>Countdown Timer</h2>
+                  <strong id="timer-remaining" class="hint">00:00</strong>
+                </div>
+                <div class="timer-row">
+                  <input
+                    id="timer-input"
+                    class="timer-input"
+                    type="text"
+                    placeholder="mm:ss"
+                    aria-label="Timer duration in mm:ss"
+                  />
+                  <button id="timer-start-btn" type="button" class="btn btn-primary btn-sm">
+                    Start
+                  </button>
+                  <button id="timer-pause-btn" type="button" class="btn btn-sm">
+                    Pause
+                  </button>
+                  <button id="timer-reset-btn" type="button" class="btn btn-sm">
+                    Reset
+                  </button>
+                </div>
+                <label class="field" for="timer-on-finish">
+                  <span>When finished</span>
+                  <select id="timer-on-finish">
+                    <option value="blink">Blink</option>
+                    <option value="setOpacity100">Set Opacity 100%</option>
+                    <option value="both">Blink + Opacity 100%</option>
+                    <option value="hide">Hide note</option>
+                  </select>
+                </label>
+
+                <div class="alarm-divider"></div>
+
+                <div class="card-head">
+                  <label for="alarm-time">Alarm (OS Clock)</label>
+                  <span id="os-clock-now" class="sub-hint">--:--</span>
+                </div>
+                <div class="timer-row">
+                  <input
+                    id="alarm-time"
+                    class="timer-input alarm-input"
+                    type="time"
+                    aria-label="Alarm time synced with OS clock"
+                  />
+                  <button id="toggle-alarm" type="button" class="pill-btn">
+                    Alarm OFF
+                  </button>
+                  <button id="dismiss-alert-btn" type="button" class="btn btn-sm hidden">
+                    Dismiss
+                  </button>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-head">
+                  <h2>Blink (CSS Opacity)</h2>
+                  <button id="toggle-blink" type="button" class="pill-btn">
+                    Blink OFF
+                  </button>
+                </div>
+                <label class="field" for="blink-interval-sec">
+                  <span>Interval (seconds)</span>
+                  <input
+                    id="blink-interval-sec"
+                    type="number"
+                    min="0.2"
+                    max="30"
+                    step="0.1"
+                  />
+                </label>
+                <label class="slider-row" for="blink-min">
+                  <span>Min</span>
+                  <input id="blink-min" type="range" min="0" max="100" step="5" />
+                  <strong id="blink-min-val">25%</strong>
+                </label>
+                <label class="slider-row" for="blink-max">
+                  <span>Max</span>
+                  <input id="blink-max" type="range" min="0" max="100" step="5" />
+                  <strong id="blink-max-val">100%</strong>
+                </label>
+              </section>
+            </div>
+          </div>
+        </main>
+      </div>
+
+      <section id="history-workspace" class="history-workspace hidden" aria-label="History and Archive">
+        <div class="history-toolbar card">
+          <div class="history-search-row">
+            <input
+              id="history-search-input"
+              class="history-search"
+              type="search"
+              placeholder="Search archive &amp; history..."
+              aria-label="Search history"
+            />
+            <button id="history-clear-all-btn" type="button" class="btn btn-sm btn-danger">
+              Clear all
+            </button>
+          </div>
+          <div class="history-settings-row">
+            <button id="toggle-save-history" type="button" class="pill-btn active">
+              Save history: ON
+            </button>
+            <div class="retention-control">
+              <button id="toggle-retention" type="button" class="pill-btn">
+                Auto-delete: OFF
+              </button>
+              <label class="retention-days" for="retention-days-input">
+                <span>older than</span>
+                <input id="retention-days-input" type="number" min="1" max="3650" value="30" />
+                <span>days</span>
+              </label>
+            </div>
+            <span id="history-count-label" class="sub-hint">0 records</span>
+          </div>
+        </div>
+
+        <ul id="history-list" class="history-full-list"></ul>
+
+        <div class="history-load-more-wrap">
+          <button id="history-load-more-btn" type="button" class="btn btn-primary btn-sm hidden">
+            Load more
+          </button>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div class="footer-controls">
+          <label class="footer-field" for="display-picker">
+            <span>Display:</span>
+            <select id="display-picker"></select>
+          </label>
+          <button id="toggle-startup-btn" type="button" class="pill-btn">
+            Start with OS: OFF
+          </button>
+        </div>
+        <span>MIT License · github.com/rissaabh/Fmemo</span>
+      </footer>
+    </div>
+
+    <div id="quick-menu" class="quick-menu hidden" role="menu" aria-label="Note quick options">
+      <div class="qm-head">Note Color &amp; Options</div>
+      <label class="qm-field" for="qm-hue">
+        <span>Color Hue</span>
+        <input id="qm-hue" class="hue-slider" type="range" min="0" max="360" step="1" />
+      </label>
+      <div class="qm-colors">
+        <label class="color-chip" for="qm-text">
+          <input id="qm-text" type="color" />
+          <span>Text</span>
+        </label>
+        <label class="color-chip" for="qm-bg">
+          <input id="qm-bg" type="color" />
+          <span>BG</span>
+        </label>
+        <label class="color-chip" for="qm-border">
+          <input id="qm-border" type="color" />
+          <span>Border</span>
+        </label>
+      </div>
+      <label class="qm-field" for="qm-opacity">
+        <span>Opacity</span>
+        <input id="qm-opacity" type="range" min="5" max="100" step="1" />
+      </label>
+      <button id="qm-border-toggle" type="button" class="qm-item">
+        <span>Light Border</span>
+        <strong id="qm-border-state">ON</strong>
+      </button>
+      <button id="qm-duplicate" type="button" class="qm-item">
+        <span>Duplicate note</span>
+        <span>+</span>
+      </button>
+      <button id="qm-delete" type="button" class="qm-item qm-danger">
+        <span>Delete note</span>
+        <span>×</span>
+      </button>
+    </div>
+
+    <script type="module" src="./editor.js"></script>
+  </body>
+</html>
