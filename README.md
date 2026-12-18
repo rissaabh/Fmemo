@@ -68,6 +68,8 @@ npm run dev
 
 Packaged outputs are written to `release/`.
 
+> **Windows tip:** If `electron-builder` fails with `spawn UNKNOWN` while signing the NSIS uninstaller inside a synced folder like OneDrive, copy/clone the repo to a plain local path (e.g. `C:\dev\Fmemo`) and run `npm run dist:win` there.
+
 ---
 
 ## Known Platform Limitations
@@ -85,6 +87,8 @@ Packaged outputs are written to `release/`.
 ## Project Structure
 
 ```text
+scripts/
+└── copy-static.mjs      # Copies HTML/CSS assets into dist/
 src/
 ├── shared/
 │   ├── constants.ts     # APP_NAME ('Fmemo'), filenames, repo metadata
