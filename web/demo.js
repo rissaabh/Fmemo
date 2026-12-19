@@ -160,8 +160,79 @@
     ];
   }
 
+  function initialArchive() {
+    const baseNote = initialNotes()[0];
+    const now = Date.now();
+    return [
+      {
+        id: 'arch-star',
+        reason: 'completed',
+        archivedAt: now - 1000 * 60 * 12,
+        note: {
+          ...baseNote,
+          id: 'hist-1',
+          text: 'Star the repo on GitHub ★\ngithub.com/rissaabh/Fmemo',
+          x: 34,
+          y: 22,
+          width: 245,
+          bgColor: '#382f1b',
+          borderColor: '#f6c877',
+          hue: 40,
+        },
+      },
+      {
+        id: 'arch-bug',
+        reason: 'completed',
+        archivedAt: now - 1000 * 60 * 48,
+        note: {
+          ...baseNote,
+          id: 'hist-2',
+          text: 'Fix overlay ⋯ popup auto-close bug\nKeep menu open while changing colors.',
+          x: 36,
+          y: 34,
+          width: 260,
+          bgColor: '#1b3629',
+          borderColor: '#7ae2a6',
+          hue: 148,
+        },
+      },
+      {
+        id: 'arch-icon',
+        reason: 'completed',
+        archivedAt: now - 1000 * 60 * 120,
+        note: {
+          ...baseNote,
+          id: 'hist-3',
+          text: 'Design & ship 2C Minimal Bold app icon\nApplied to desktop, tray & packaging.',
+          x: 32,
+          y: 46,
+          width: 260,
+          bgColor: '#1c2a3a',
+          borderColor: '#7bb5f0',
+          hue: 210,
+        },
+      },
+      {
+        id: 'arch-cleanup',
+        reason: 'deleted',
+        archivedAt: now - 1000 * 60 * 240,
+        note: {
+          ...baseNote,
+          id: 'hist-4',
+          text: 'Remove fake demo box & old branding\nTurn the whole website into live notes.',
+          x: 30,
+          y: 58,
+          width: 260,
+          bgColor: '#3a2229',
+          borderColor: '#ff9d9d',
+          hue: 350,
+        },
+      },
+    ];
+  }
+
   let notes = initialNotes();
-  let archive = [];
+  let archive = initialArchive();
   let overlayVisible = true;
   let editorVisible = true;
   let globalOpacity = 1;
@@ -641,7 +712,7 @@
   function resetAll() {
     closeMenu();
     notes = initialNotes();
-    archive = [];
+    archive = initialArchive();
     overlayVisible = true;
     editorVisible = true;
     globalOpacity = 1;
