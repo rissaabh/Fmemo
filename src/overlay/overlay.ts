@@ -6,6 +6,7 @@ let currentState: OverlayStatePayload | null = null;
 let menuNoteId: string | null = null;
 let isResizingOrDragging = false;
 let lastIgnoreMouse = true;
+let lastInteractiveMode = false;
 
 function updateIgnoreMouse(ignore: boolean): void {
   if (currentState?.interactiveMode || isResizingOrDragging) {
@@ -96,11 +97,16 @@ function closeMenu(): void {
 }
 
 function syncMenuFields(note: NoteItem): void {
-  el<HTMLInputElement>('oqm-hue').value = String(Math.round(note.hue));
-  el<HTMLInputElement>('oqm-text').value = note.color;
-  el<HTMLInputElement>('oqm-bg').value = note.bgColor;
-  el<HTMLInputElement>('oqm-border').value = note.borderColor;
-  el<HTMLInputElement>('oqm-opacity').value = String(Math.round(note.opacity * 100));
+  const hue = el<HTMLInputElement>('oqm-hue');
+  if (document.activeElement !== hue) hue.value = String(Math.round(note.hue));
+  const text = el<HTMLInputElement>('oqm-text');
+  if (document.activeElement !== text) text.value = note.color;
+  const bg = el<HTMLInputElement>('oqm-bg');
+  if (document.activeElement !== bg) bg.value = note.bgColor;
+  const border = el<HTMLInputElement>('oqm-border');
+  if (document.activeElement !== border) border.value = note.borderColor;
+  const opacity = el<HTMLInputElement>('oqm-opacity');
+  if (document.activeElement !== opacity) opacity.value = String(Math.round(note.opacity * 100));
   el<HTMLElement>('oqm-border-state').textContent = note.showBorder ? 'ON' : 'OFF';
 }
 
@@ -345,9 +351,11 @@ function renderState(state: OverlayStatePayload): void {
   document.body.classList.toggle('interactive', state.interactiveMode);
   el<HTMLElement>('mode-pill').classList.toggle('hidden', !state.interactiveMode);
 
-  if (!state.interactiveMode) {
+  // Only close the popup when leaving Move / Resize Mode, not on every note property update.
+  if (lastInteractiveMode && !state.interactiveMode) {
     closeMenu();
   }
+  lastInteractiveMode = state.interactiveMode;
 
   const root = el<HTMLElement>('overlay-root');
   root.style.setProperty('--global-opacity', String(clamp(state.globalOpacity, 0, 1)));
