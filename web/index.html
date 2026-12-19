@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fmemo — Click-Through Screen Notes</title>
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="nav">
+      <div class="container nav-inner">
+        <a class="brand" href="#top">
+          <img src="./icon.svg" alt="Fmemo logo" width="30" height="30" />
+          <span>Fmemo</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#demo">Live Demo</a>
+          <a href="#features">Features</a>
+          <a href="#install">Install</a>
+          <a href="https://github.com/rissaabh/Fmemo" target="_blank" rel="noopener noreferrer">
+            GitHub
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Hero -->
+      <section class="hero">
+        <div class="container hero-inner">
+          <div class="eyebrow">Open Source · MIT License · 100% Local &amp; Private</div>
+          <h1>Floating notes over your screen, like closed captions.</h1>
+          <p class="hero-sub">
+            Fmemo keeps tasks, dates, reminders, and countdowns floating over apps and
+            borderless fullscreen video — without stealing focus or blocking your mouse.
+          </p>
+          <div class="hero-actions">
+            <a
+              class="btn btn-primary"
+              href="https://github.com/rissaabh/Fmemo/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Download from GitHub
+            </a>
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/rissaabh/Fmemo"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View Source
+            </a>
+            <a class="btn btn-ghost" href="#demo">Try Live Demo ↓</a>
+          </div>
+          <p class="hero-meta">Windows 11 · CachyOS / Ubuntu Linux · macOS (best-effort)</p>
+        </div>
+      </section>
+
+      <!-- Interactive Demo -->
+      <section id="demo" class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>Interactive Web Demo</h2>
+            <p>
+              Try the real Fmemo interactions right here: drag notes with <strong>⋮⋮</strong>
+              (even overlapping), resize with <strong>◢</strong>, click <strong>⋯</strong>
+              for colors, or test a 5-second timer.
+            </p>
+          </div>
+
+          <div class="demo-shell">
+            <!-- Simulated Desktop Screen -->
+            <div id="demo-stage" class="demo-stage" aria-label="Simulated desktop overlay">
+              <div class="fake-app">
+                <div class="fake-app-bar">
+                  <span class="fdot"></span>
+                  <span class="fdot"></span>
+                  <span class="fdot"></span>
+                  <span class="fake-url">Your Desktop / Fullscreen Video / Any App</span>
+                </div>
+                <div class="fake-video">
+                  <div class="play-circle" aria-hidden="true">▶</div>
+                </div>
+                <div class="fake-line w-65"></div>
+                <div class="fake-line w-85"></div>
+                <div class="fake-line w-50"></div>
+              </div>
+
+              <div id="demo-notes-layer" class="demo-notes-layer"></div>
+
+              <!-- Quick ... popup -->
+              <div id="demo-menu" class="quick-menu hidden" role="menu" aria-label="Customize note">
+                <div class="qm-head">Note Color &amp; Options</div>
+                <label class="qm-field" for="dqm-hue">
+                  <span>Color Hue</span>
+                  <input id="dqm-hue" class="hue-slider" type="range" min="0" max="360" step="1" />
+                </label>
+                <div class="qm-colors">
+                  <label class="color-chip" for="dqm-text">
+                    <input id="dqm-text" type="color" />
+                    <span>Text</span>
+                  </label>
+                  <label class="color-chip" for="dqm-bg">
+                    <input id="dqm-bg" type="color" />
+                    <span>BG</span>
+                  </label>
+                  <label class="color-chip" for="dqm-border">
+                    <input id="dqm-border" type="color" />
+                    <span>Border</span>
+                  </label>
+                </div>
+                <label class="qm-field" for="dqm-opacity">
+                  <span>Opacity</span>
+                  <input id="dqm-opacity" type="range" min="15" max="100" step="1" />
+                </label>
+                <button id="dqm-border-toggle" type="button" class="qm-item">
+                  <span>Light Border</span>
+                  <strong id="dqm-border-state">ON</strong>
+                </button>
+                <button id="dqm-front" type="button" class="qm-item">
+                  <span>Bring to Front</span>
+                  <span>↑</span>
+                </button>
+                <button id="dqm-back" type="button" class="qm-item">
+                  <span>Send to Back</span>
+                  <span>↓</span>
+                </button>
+                <button id="dqm-delete" type="button" class="qm-item qm-danger">
+                  <span>Delete note</span>
+                  <span>×</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Compact Side Editor -->
+            <aside class="demo-panel" aria-label="Demo note controls">
+              <div class="panel-head">
+                <h3>Quick Editor</h3>
+                <button id="demo-add-btn" type="button" class="btn btn-sm btn-primary">
+                  + New Note
+                </button>
+              </div>
+
+              <label class="panel-field" for="demo-text">
+                <span>Selected note text</span>
+                <textarea id="demo-text" rows="3" placeholder="Write a reminder..."></textarea>
+              </label>
+
+              <label class="panel-field" for="demo-global-opacity">
+                <div class="label-row">
+                  <span>Overlay Opacity</span>
+                  <strong id="demo-global-opacity-val">100%</strong>
+                </div>
+                <input id="demo-global-opacity" type="range" min="20" max="100" value="100" />
+              </label>
+
+              <label class="panel-field" for="demo-blink-sec">
+                <div class="label-row">
+                  <span>Blink speed (seconds)</span>
+                  <strong id="demo-blink-sec-val">1.2s</strong>
+                </div>
+                <input id="demo-blink-sec" type="range" min="0.4" max="3" step="0.1" value="1.2" />
+              </label>
+
+              <div class="panel-toggles">
+                <button id="demo-toggle-blink" type="button" class="pill-btn">Blink OFF</button>
+                <button id="demo-toggle-shadow" type="button" class="pill-btn active">
+                  Shadow ON
+                </button>
+              </div>
+
+              <div class="panel-actions">
+                <button id="demo-timer-btn" type="button" class="btn btn-sm btn-secondary">
+                  Test 5s Timer
+                </button>
+                <button id="demo-alarm-btn" type="button" class="btn btn-sm btn-secondary">
+                  Simulate Alarm
+                </button>
+              </div>
+
+              <button id="demo-reset-btn" type="button" class="btn btn-sm btn-ghost">
+                Reset Demo
+              </button>
+
+              <p class="demo-note">
+                Browser preview only — real desktop Fmemo floats over every app and is
+                100% click-through.
+              </p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features -->
+      <section id="features" class="section section-alt">
+        <div class="container">
+          <div class="section-head">
+            <h2>Built to stay out of your way</h2>
+            <p>No cloud accounts, no telemetry, no remote fonts, no heavy frameworks.</p>
+          </div>
+
+          <div class="features-grid">
+            <article class="feature-card">
+              <h3>100% Click-Through</h3>
+              <p>
+                Stays on top at <code>screen-saver</code> level with <code>focusable: false</code>
+                and <code>showInactive()</code> so clicks pass right through to games and video.
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>Color Grading Everywhere</h3>
+              <p>
+                Grade the entire Editor with Hue &amp; Tone sliders, and customize Text, BG,
+                Border, and Hue per note right from the borderless <strong>⋯</strong> menu.
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>Timers &amp; OS-Clock Alarms</h3>
+              <p>
+                Per-note countdowns survive restarts. Alarms sync with your local OS clock,
+                blink via pure CSS opacity animations, and glow brighter until dismissed.
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>Two-Tier Crash-Safe History</h3>
+              <p>
+                Recent 30 deleted/completed notes live in <code>memo.json</code>; overflow
+                pages seamlessly from <code>memo-history.json</code> with search &amp; restore.
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>Local &amp; Private</h3>
+              <p>
+                Strict <code>default-src 'none'</code> / <code>style-src 'self'</code> CSP plus
+                <code>webRequest</code> lockout blocks every outgoing network request.
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>Cross-Platform</h3>
+              <p>
+                Windows 11, CachyOS &amp; Ubuntu Linux (automatic XWayland fallback on Wayland),
+                and macOS best-effort with optional launch at OS startup.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Install -->
+      <section id="install" class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>How to Install</h2>
+            <p>Download a release from GitHub or run directly from source in under a minute.</p>
+          </div>
+
+          <div class="install-grid">
+            <div class="install-card">
+              <div class="install-head">
+                <h3>1. Run from Source (All OS)</h3>
+                <button class="copy-btn" type="button" data-copy="git clone https://github.com/rissaabh/Fmemo.git && cd Fmemo && npm install && npm run dev">
+                  Copy
+                </button>
+              </div>
+              <pre><code>git clone https://github.com/rissaabh/Fmemo.git
+cd Fmemo
+npm install
+npm run dev</code></pre>
+            </div>
+
+            <div class="install-card">
+              <div class="install-head">
+                <h3>2. Package for Windows</h3>
+                <button class="copy-btn" type="button" data-copy="npm run dist:win">Copy</button>
+              </div>
+              <pre><code>npm run dist:win</code></pre>
+              <p class="install-tip">
+                Outputs NSIS installer &amp; portable <code>.exe</code> to <code>release/</code>.
+                If OneDrive blocks signing the NSIS stub, build from a local path like
+                <code>C:\dev\Fmemo</code>.
+              </p>
+            </div>
+
+            <div class="install-card">
+              <div class="install-head">
+                <h3>3. Package for Linux (CachyOS / Ubuntu)</h3>
+                <button class="copy-btn" type="button" data-copy="npm run dist:linux">Copy</button>
+              </div>
+              <pre><code>npm run dist:linux</code></pre>
+              <p class="install-tip">
+                Outputs <code>AppImage</code> and <code>deb</code> to <code>release/</code>.
+                On Wayland, Fmemo automatically switches Ozone to XWayland (<code>x11</code>);
+                use <strong>Move / Resize Mode</strong> for full mouse control.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <img src="./icon.svg" alt="" width="22" height="22" />
+          <span>Fmemo — Open Source under MIT License</span>
+        </div>
+        <a href="https://github.com/rissaabh/Fmemo" target="_blank" rel="noopener noreferrer">
+          github.com/rissaabh/Fmemo
+        </a>
+      </div>
+    </footer>
+
+    <script src="./demo.js"></script>
+  </body>
+</html>
