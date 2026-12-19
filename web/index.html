@@ -58,137 +58,307 @@
         </div>
       </section>
 
-      <!-- Interactive Demo -->
+      <!-- Full Interactive Demo -->
       <section id="demo" class="section">
         <div class="container">
           <div class="section-head">
             <h2>Interactive Web Demo</h2>
             <p>
-              Try the real Fmemo interactions right here: drag notes with <strong>⋮⋮</strong>
-              (even overlapping), resize with <strong>◢</strong>, click <strong>⋯</strong>
-              for colors, or test a 5-second timer.
+              Drag any note freely (even overlapping), resize with <strong>◢</strong>, click
+              <strong>⋯</strong> for quick colors, or test every Editor feature right below.
             </p>
           </div>
 
-          <div class="demo-shell">
-            <!-- Simulated Desktop Screen -->
-            <div id="demo-stage" class="demo-stage" aria-label="Simulated desktop overlay">
-              <div class="fake-app">
-                <div class="fake-app-bar">
-                  <span class="fdot"></span>
-                  <span class="fdot"></span>
-                  <span class="fdot"></span>
-                  <span class="fake-url">Your Desktop / Fullscreen Video / Any App</span>
-                </div>
-                <div class="fake-video">
-                  <div class="play-circle" aria-hidden="true">▶</div>
-                </div>
-                <div class="fake-line w-65"></div>
-                <div class="fake-line w-85"></div>
-                <div class="fake-line w-50"></div>
+          <!-- Simulated Desktop Stage -->
+          <div id="demo-stage" class="demo-stage" aria-label="Simulated desktop overlay">
+            <div class="fake-app">
+              <div class="fake-app-bar">
+                <span class="fdot"></span>
+                <span class="fdot"></span>
+                <span class="fdot"></span>
+                <span class="fake-url">Your Desktop / Fullscreen Video / Any App</span>
               </div>
+              <div class="fake-video">
+                <div class="play-circle" aria-hidden="true">▶</div>
+              </div>
+              <div class="fake-line w-65"></div>
+              <div class="fake-line w-85"></div>
+              <div class="fake-line w-50"></div>
+            </div>
 
-              <div id="demo-notes-layer" class="demo-notes-layer"></div>
+            <div id="demo-notes-layer" class="demo-notes-layer"></div>
 
-              <!-- Quick ... popup -->
-              <div id="demo-menu" class="quick-menu hidden" role="menu" aria-label="Customize note">
-                <div class="qm-head">Note Color &amp; Options</div>
-                <label class="qm-field" for="dqm-hue">
-                  <span>Color Hue</span>
-                  <input id="dqm-hue" class="hue-slider" type="range" min="0" max="360" step="1" />
+            <!-- Floating ... popup -->
+            <div id="demo-menu" class="quick-menu hidden" role="menu" aria-label="Customize note">
+              <div class="qm-head">Note Color &amp; Options</div>
+              <label class="qm-field" for="dqm-hue">
+                <span>Color Hue</span>
+                <input id="dqm-hue" class="hue-slider" type="range" min="0" max="360" step="1" />
+              </label>
+              <div class="qm-colors">
+                <label class="color-chip" for="dqm-text">
+                  <input id="dqm-text" type="color" />
+                  <span>Text</span>
                 </label>
-                <div class="qm-colors">
-                  <label class="color-chip" for="dqm-text">
-                    <input id="dqm-text" type="color" />
-                    <span>Text</span>
-                  </label>
-                  <label class="color-chip" for="dqm-bg">
-                    <input id="dqm-bg" type="color" />
-                    <span>BG</span>
-                  </label>
-                  <label class="color-chip" for="dqm-border">
-                    <input id="dqm-border" type="color" />
-                    <span>Border</span>
-                  </label>
+                <label class="color-chip" for="dqm-bg">
+                  <input id="dqm-bg" type="color" />
+                  <span>BG</span>
+                </label>
+                <label class="color-chip" for="dqm-border">
+                  <input id="dqm-border" type="color" />
+                  <span>Border</span>
+                </label>
+              </div>
+              <label class="qm-field" for="dqm-opacity">
+                <span>Opacity</span>
+                <input id="dqm-opacity" type="range" min="15" max="100" step="1" />
+              </label>
+              <button id="dqm-border-toggle" type="button" class="qm-item">
+                <span>Light Border</span>
+                <strong id="dqm-border-state">ON</strong>
+              </button>
+              <button id="dqm-front" type="button" class="qm-item">
+                <span>Bring to Front</span>
+                <span>↑</span>
+              </button>
+              <button id="dqm-back" type="button" class="qm-item">
+                <span>Send to Back</span>
+                <span>↓</span>
+              </button>
+              <button id="dqm-delete" type="button" class="qm-item qm-danger">
+                <span>Delete note</span>
+                <span>×</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Full Interactive Fmemo Editor Preview -->
+          <div id="demo-editor" class="demo-editor">
+            <div class="ed-topbar">
+              <div class="ed-brand">
+                <img src="./icon.svg" alt="" width="22" height="22" />
+                <span>Fmemo Editor (Demo)</span>
+                <div class="ed-tabs">
+                  <button id="ed-tab-notes" type="button" class="ed-tab active">Notes</button>
+                  <button id="ed-tab-history" type="button" class="ed-tab">History</button>
                 </div>
-                <label class="qm-field" for="dqm-opacity">
-                  <span>Opacity</span>
-                  <input id="dqm-opacity" type="range" min="15" max="100" step="1" />
+              </div>
+              <div class="ed-top-controls">
+                <label class="ed-inline-slider" for="demo-global-opacity">
+                  <span>Overlay Opacity</span>
+                  <input id="demo-global-opacity" type="range" min="15" max="100" value="100" />
+                  <strong id="demo-global-opacity-val">100%</strong>
                 </label>
-                <button id="dqm-border-toggle" type="button" class="qm-item">
-                  <span>Light Border</span>
-                  <strong id="dqm-border-state">ON</strong>
+                <button id="demo-overlay-toggle" type="button" class="ed-btn ed-btn-on">
+                  Overlay ON
                 </button>
-                <button id="dqm-front" type="button" class="qm-item">
-                  <span>Bring to Front</span>
-                  <span>↑</span>
-                </button>
-                <button id="dqm-back" type="button" class="qm-item">
-                  <span>Send to Back</span>
-                  <span>↓</span>
-                </button>
-                <button id="dqm-delete" type="button" class="qm-item qm-danger">
-                  <span>Delete note</span>
-                  <span>×</span>
-                </button>
+                <button id="demo-reset-btn" type="button" class="ed-btn">Reset Demo</button>
               </div>
             </div>
 
-            <!-- Compact Side Editor -->
-            <aside class="demo-panel" aria-label="Demo note controls">
-              <div class="panel-head">
-                <h3>Quick Editor</h3>
-                <button id="demo-add-btn" type="button" class="btn btn-sm btn-primary">
-                  + New Note
-                </button>
-              </div>
-
-              <label class="panel-field" for="demo-text">
-                <span>Selected note text</span>
-                <textarea id="demo-text" rows="3" placeholder="Write a reminder..."></textarea>
+            <!-- Editor Color Grading Bar -->
+            <div class="ed-grading-bar">
+              <span class="ed-label">Editor Grading</span>
+              <label class="ed-grade-ctrl" for="ed-hue">
+                <span>Hue</span>
+                <input id="ed-hue" class="hue-slider" type="range" min="0" max="360" value="176" />
               </label>
+              <label class="ed-grade-ctrl" for="ed-tone">
+                <span>Tone</span>
+                <input id="ed-tone" class="tone-slider" type="range" min="0" max="100" value="12" />
+              </label>
+              <label class="color-chip ed-chip" for="ed-accent">
+                <input id="ed-accent" type="color" value="#7ef2e6" />
+                <span>Accent</span>
+              </label>
+              <label class="color-chip ed-chip" for="ed-bg">
+                <input id="ed-bg" type="color" value="#141b24" />
+                <span>BG</span>
+              </label>
+              <button id="ed-grade-reset" type="button" class="ed-link-btn">Reset</button>
+            </div>
 
-              <label class="panel-field" for="demo-global-opacity">
-                <div class="label-row">
-                  <span>Overlay Opacity</span>
-                  <strong id="demo-global-opacity-val">100%</strong>
+            <!-- Notes Tab -->
+            <div id="ed-notes-view" class="ed-workspace">
+              <aside class="ed-sidebar">
+                <div class="ed-side-head">
+                  <span>Notes</span>
+                  <button id="demo-add-btn" type="button" class="ed-btn ed-btn-accent">
+                    + New
+                  </button>
                 </div>
-                <input id="demo-global-opacity" type="range" min="20" max="100" value="100" />
-              </label>
+                <ul id="ed-notes-list" class="ed-notes-list"></ul>
+              </aside>
 
-              <label class="panel-field" for="demo-blink-sec">
-                <div class="label-row">
-                  <span>Blink speed (seconds)</span>
-                  <strong id="demo-blink-sec-val">1.2s</strong>
+              <div class="ed-inspector">
+                <div class="ed-card">
+                  <div class="ed-card-head">
+                    <label for="demo-text">Note Text</label>
+                    <div class="ed-head-actions">
+                      <button id="demo-dup-btn" type="button" class="ed-btn">Duplicate</button>
+                      <button id="demo-del-btn" type="button" class="ed-btn ed-btn-danger">
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                  <textarea id="demo-text" rows="2" placeholder="Write a note..."></textarea>
                 </div>
-                <input id="demo-blink-sec" type="range" min="0.4" max="3" step="0.1" value="1.2" />
-              </label>
 
-              <div class="panel-toggles">
-                <button id="demo-toggle-blink" type="button" class="pill-btn">Blink OFF</button>
-                <button id="demo-toggle-shadow" type="button" class="pill-btn active">
-                  Shadow ON
+                <div class="ed-grid-2">
+                  <!-- Position & Size + Mini-map -->
+                  <div class="ed-card">
+                    <div class="ed-card-head">
+                      <span>Position &amp; Size</span>
+                      <button id="ed-reset-right" type="button" class="ed-link-btn">
+                        Reset to Right
+                      </button>
+                    </div>
+                    <div id="ed-minimap" class="ed-minimap" aria-label="Display mini-map"></div>
+                    <div class="ed-layer-row">
+                      <button id="ed-front-btn" type="button" class="ed-btn">Bring to Front</button>
+                      <button id="ed-back-btn" type="button" class="ed-btn">Send to Back</button>
+                    </div>
+                    <div class="ed-fields-4">
+                      <label class="ed-field">
+                        <span>X (%)</span>
+                        <input id="ed-x" type="number" min="0" max="100" />
+                      </label>
+                      <label class="ed-field">
+                        <span>Y (%)</span>
+                        <input id="ed-y" type="number" min="0" max="100" />
+                      </label>
+                      <label class="ed-field">
+                        <span>Width</span>
+                        <input id="ed-w" type="number" min="140" max="700" step="10" />
+                      </label>
+                      <label class="ed-field">
+                        <span>Height</span>
+                        <input id="ed-h" type="number" min="56" max="420" step="10" placeholder="auto" />
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- Per-note Color Grading & Style -->
+                  <div class="ed-card">
+                    <div class="ed-card-head">
+                      <span>Note Color &amp; Style</span>
+                    </div>
+                    <div class="ed-color-row">
+                      <label class="color-chip ed-chip" for="ed-n-text">
+                        <input id="ed-n-text" type="color" />
+                        <span>Text</span>
+                      </label>
+                      <label class="color-chip ed-chip" for="ed-n-bg">
+                        <input id="ed-n-bg" type="color" />
+                        <span>BG</span>
+                      </label>
+                      <label class="color-chip ed-chip" for="ed-n-border">
+                        <input id="ed-n-border" type="color" />
+                        <span>Border</span>
+                      </label>
+                    </div>
+                    <label class="ed-slider-row" for="ed-n-hue">
+                      <span>Hue</span>
+                      <input id="ed-n-hue" class="hue-slider" type="range" min="0" max="360" />
+                      <strong id="ed-n-hue-val">186°</strong>
+                    </label>
+                    <label class="ed-field" for="ed-n-font">
+                      <span>Font (system fonts only)</span>
+                      <select id="ed-n-font">
+                        <option value='system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'>
+                          System UI
+                        </option>
+                        <option value='Georgia, "Times New Roman", serif'>Serif</option>
+                        <option value='"Cascadia Code", "Fira Code", Consolas, monospace'>
+                          Monospace
+                        </option>
+                      </select>
+                    </label>
+                    <label class="ed-slider-row" for="ed-n-opacity">
+                      <span>Opacity</span>
+                      <input id="ed-n-opacity" type="range" min="15" max="100" />
+                      <strong id="ed-n-opacity-val">90%</strong>
+                    </label>
+                    <label class="ed-slider-row" for="ed-n-size">
+                      <span>Font Size</span>
+                      <input id="ed-n-size" type="range" min="11" max="36" />
+                      <strong id="ed-n-size-val">14px</strong>
+                    </label>
+                    <div class="ed-toggles">
+                      <button id="ed-t-border" type="button" class="pill-btn">Light Border</button>
+                      <button id="ed-t-softbg" type="button" class="pill-btn">Soft BG</button>
+                      <button id="ed-t-shadow" type="button" class="pill-btn">Shadow</button>
+                      <button id="ed-t-bold" type="button" class="pill-btn">Bold</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="ed-grid-2">
+                  <!-- Timer & Alarm -->
+                  <div class="ed-card">
+                    <div class="ed-card-head">
+                      <span>Timer &amp; OS-Clock Alarm</span>
+                      <strong id="ed-timer-left" class="ed-accent-text">00:00</strong>
+                    </div>
+                    <div class="ed-timer-row">
+                      <input id="ed-timer-in" class="ed-timer-input" type="text" placeholder="00:05" value="00:05" />
+                      <button id="ed-timer-start" type="button" class="ed-btn ed-btn-accent">Start</button>
+                      <button id="ed-timer-pause" type="button" class="ed-btn">Pause</button>
+                      <button id="ed-timer-reset" type="button" class="ed-btn">Reset</button>
+                    </div>
+                    <label class="ed-field" for="ed-on-finish">
+                      <span>When finished</span>
+                      <select id="ed-on-finish">
+                        <option value="both">Blink + Opacity 100%</option>
+                        <option value="blink">Blink</option>
+                        <option value="setOpacity100">Set Opacity 100%</option>
+                        <option value="hide">Hide note</option>
+                      </select>
+                    </label>
+                    <div class="ed-timer-row">
+                      <input id="ed-alarm-time" class="ed-timer-input ed-alarm-in" type="time" />
+                      <button id="ed-alarm-toggle" type="button" class="pill-btn">Alarm OFF</button>
+                      <button id="demo-alarm-btn" type="button" class="ed-btn">Test Alarm</button>
+                      <span id="ed-os-clock" class="ed-muted">--:--</span>
+                    </div>
+                  </div>
+
+                  <!-- Blink -->
+                  <div class="ed-card">
+                    <div class="ed-card-head">
+                      <span>Blink (CSS Opacity)</span>
+                      <button id="demo-toggle-blink" type="button" class="pill-btn">Blink OFF</button>
+                    </div>
+                    <label class="ed-slider-row" for="demo-blink-sec">
+                      <span>Seconds</span>
+                      <input id="demo-blink-sec" type="range" min="0.3" max="4" step="0.1" value="1.2" />
+                      <strong id="demo-blink-sec-val">1.2s</strong>
+                    </label>
+                    <label class="ed-slider-row" for="ed-blink-min">
+                      <span>Min</span>
+                      <input id="ed-blink-min" type="range" min="0" max="100" step="5" value="25" />
+                      <strong id="ed-blink-min-val">25%</strong>
+                    </label>
+                    <label class="ed-slider-row" for="ed-blink-max">
+                      <span>Max</span>
+                      <input id="ed-blink-max" type="range" min="0" max="100" step="5" value="100" />
+                      <strong id="ed-blink-max-val">100%</strong>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- History Tab -->
+            <div id="ed-history-view" class="ed-history-view hidden">
+              <div class="ed-history-bar">
+                <input id="ed-history-search" type="search" placeholder="Search deleted &amp; completed notes..." />
+                <button id="ed-history-clear" type="button" class="ed-btn ed-btn-danger">
+                  Clear all
                 </button>
               </div>
-
-              <div class="panel-actions">
-                <button id="demo-timer-btn" type="button" class="btn btn-sm btn-secondary">
-                  Test 5s Timer
-                </button>
-                <button id="demo-alarm-btn" type="button" class="btn btn-sm btn-secondary">
-                  Simulate Alarm
-                </button>
-              </div>
-
-              <button id="demo-reset-btn" type="button" class="btn btn-sm btn-ghost">
-                Reset Demo
-              </button>
-
-              <p class="demo-note">
-                Browser preview only — real desktop Fmemo floats over every app and is
-                100% click-through.
-              </p>
-            </aside>
+              <ul id="ed-history-list" class="ed-history-list"></ul>
+            </div>
           </div>
         </div>
       </section>
