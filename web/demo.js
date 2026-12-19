@@ -1,8 +1,8 @@
 (() => {
-  const stage = document.getElementById('demo-stage');
   const layer = document.getElementById('demo-notes-layer');
   const menu = document.getElementById('demo-menu');
   const editorEl = document.getElementById('demo-editor');
+  const toggleEditorBtn = document.getElementById('toggle-editor-btn');
 
   const el = (id) => document.getElementById(id);
 
@@ -67,75 +67,95 @@
     return { hue: 176, tone: 12, accent: '#7ef2e6', bg: '#141b24' };
   }
 
+  // Entire website content lives as real draggable/editable Fmemo overlay notes!
   function initialNotes() {
+    const base = {
+      height: null,
+      fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+      fontSize: 12.5,
+      bold: false,
+      color: '#f2f8f9',
+      opacity: 0.92,
+      showBorder: true,
+      softBg: true,
+      textShadow: true,
+      visible: true,
+      blink: false,
+      blinkSec: 1.2,
+      blinkMin: 0.25,
+      blinkMax: 1.0,
+      timerDurationSec: 0,
+      elapsedBeforePauseSec: 0,
+      timerRunning: false,
+      timerStartedAt: null,
+      onFinish: 'both',
+      alarmEnabled: false,
+      alarmTime: '',
+      alarmFiredDate: null,
+      alerted: false,
+    };
+
     return [
       {
-        id: 'n1',
-        text: 'Call Sam about the invoice before 5 PM.\nDrag anywhere or use ⋮⋮ to move, ◢ to resize.',
-        x: 64,
-        y: 10,
-        width: 280,
-        height: null,
+        ...base,
+        id: 'about',
+        text: 'What is Fmemo?\nFloating, click-through screen notes over apps & fullscreen video.\nZero focus stealing · MIT License.',
+        x: 2,
+        y: 12,
+        width: 240,
         zIndex: 1,
-        fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
-        fontSize: 14,
-        bold: false,
-        color: '#f2f8f9',
         bgColor: '#16353a',
-        borderColor: '#98ebe2',
-        hue: 186,
-        opacity: 0.92,
-        showBorder: true,
-        softBg: true,
-        textShadow: true,
-        visible: true,
-        blink: false,
-        blinkSec: 1.2,
-        blinkMin: 0.25,
-        blinkMax: 1.0,
-        timerDurationSec: 5,
-        elapsedBeforePauseSec: 0,
-        timerRunning: false,
-        timerStartedAt: null,
-        onFinish: 'both',
-        alarmEnabled: false,
-        alarmTime: '',
-        alarmFiredDate: null,
-        alerted: false,
+        borderColor: '#7ef2e6',
+        hue: 176,
       },
       {
-        id: 'n2',
-        text: 'Click ⋯ to change colors.\nNotes can overlap too!',
-        x: 56,
-        y: 48,
-        width: 250,
-        height: null,
+        ...base,
+        id: 'features',
+        text: 'Key Features\n• Drag anywhere · Resize ◢\n• Editor & Note Color Grading\n• Timers & OS-clock Alarms\n• CSS opacity blink (in sec)\n• 2-tier History & Archive',
+        x: 2,
+        y: 41,
+        width: 240,
         zIndex: 2,
-        fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
-        fontSize: 14,
-        bold: false,
-        color: '#fff4f4',
-        bgColor: '#4a2024',
+        bgColor: '#1c2a3a',
+        borderColor: '#7bb5f0',
+        hue: 210,
+      },
+      {
+        ...base,
+        id: 'install',
+        text: 'How to Install\ngit clone github.com/rissaabh/Fmemo\ncd Fmemo && npm install\nnpm run dev\nBuild: npm run dist:win / dist:linux',
+        x: 79,
+        y: 12,
+        width: 248,
+        zIndex: 3,
+        bgColor: '#1b3629',
+        borderColor: '#7ae2a6',
+        hue: 148,
+      },
+      {
+        ...base,
+        id: 'privacy',
+        text: '100% Local & Private\n• Zero network / zero telemetry\n• Strict CSP (style-src self)\n• Win 11 · CachyOS / Ubuntu\n• Auto XWayland on Wayland',
+        x: 79,
+        y: 42,
+        width: 248,
+        zIndex: 4,
+        bgColor: '#3a2229',
         borderColor: '#ff9d9d',
-        hue: 356,
-        opacity: 0.9,
-        showBorder: true,
-        softBg: true,
-        textShadow: true,
-        visible: true,
-        blink: false,
-        blinkSec: 1.2,
-        blinkMin: 0.25,
-        blinkMax: 1.0,
-        timerDurationSec: 0,
-        elapsedBeforePauseSec: 0,
-        timerRunning: false,
-        timerStartedAt: null,
-        onFinish: 'both',
-        alarmEnabled: false,
-        alarmTime: '',
-        alarmFiredDate: null,
-        alerted: false,
+        hue: 350,
+      },
+      {
+        ...base,
+        id: 'tip',
+        text: 'Try me!\nDrag notes over the Editor, click ⋯ for colors, or press Test Alarm!',
+        x: 79,
+        y: 73,
+        width: 248,
+        zIndex: 5,
+        bgColor: '#382f1b',
+        borderColor: '#f6c877',
+        hue: 40,
+        timerDurationSec: 5,
       },
     ];
   }
@@ -143,6 +163,7 @@
   let notes = initialNotes();
   let archive = [];
   let overlayVisible = true;
+  let editorVisible = true;
   let globalOpacity = 1;
   let editorTheme = initialEditorTheme();
   let selectedId = notes[0].id;
@@ -212,11 +233,10 @@
     menuNoteId = note.id;
     selectedId = note.id;
     syncMenu();
-    const sRect = stage.getBoundingClientRect();
     const aRect = anchor.getBoundingClientRect();
-    const prefLeft = aRect.left - sRect.left - 238;
-    const left = prefLeft >= 10 ? prefLeft : Math.min(sRect.width - 240, aRect.right - sRect.left + 8);
-    const top = clamp(aRect.top - sRect.top, 10, Math.max(10, sRect.height - 300));
+    const prefLeft = aRect.left - 240;
+    const left = prefLeft >= 10 ? prefLeft : Math.min(window.innerWidth - 242, aRect.right + 8);
+    const top = clamp(aRect.top, 10, Math.max(10, window.innerHeight - 310));
     menu.style.left = `${Math.round(left)}px`;
     menu.style.top = `${Math.round(top)}px`;
     menu.classList.remove('hidden');
@@ -239,9 +259,8 @@
     layer.style.setProperty('--global-opacity', String(globalOpacity));
     if (!overlayVisible) return;
 
-    const sRect = stage.getBoundingClientRect();
-    const stageW = Math.max(320, sRect.width);
-    const stageH = Math.max(260, sRect.height);
+    const vw = Math.max(320, window.innerWidth);
+    const vh = Math.max(320, window.innerHeight);
 
     const visible = [...notes].filter((n) => n.visible).sort((a, b) => a.zIndex - b.zIndex);
 
@@ -255,8 +274,8 @@
       if (note.blink) card.classList.add('blinking');
       if (note.alerted) card.classList.add('alert-bright');
 
-      const pxLeft = clamp((note.x / 100) * stageW, 6, Math.max(6, stageW - note.width - 6));
-      const pxTop = clamp((note.y / 100) * stageH, 6, Math.max(6, stageH - 54));
+      const pxLeft = clamp((note.x / 100) * vw, 8, Math.max(8, vw - note.width - 10));
+      const pxTop = clamp((note.y / 100) * vh, 64, Math.max(64, vh - 80));
 
       card.style.left = `${Math.round(pxLeft)}px`;
       card.style.top = `${Math.round(pxTop)}px`;
@@ -268,36 +287,39 @@
       card.style.fontFamily = note.fontFamily;
       card.style.fontSize = `${note.fontSize}px`;
       card.style.fontWeight = note.bold ? '700' : '400';
-      card.style.backgroundColor = note.softBg ? hexToRgba(note.bgColor, 0.8) : 'transparent';
+      card.style.backgroundColor = note.softBg ? hexToRgba(note.bgColor, 0.82) : 'transparent';
       card.style.setProperty('--note-border', hexToRgba(note.borderColor, 0.72));
       card.style.setProperty('--blink-duration', `${note.blinkSec}s`);
       card.style.setProperty('--blink-min', String(note.blinkMin));
       card.style.setProperty('--blink-max', String(note.blinkMax));
 
       const beginDrag = (e) => {
-        if (e.target.closest('.note-dots-btn') || e.target.closest('.resize-handle') || e.target.closest('.note-dismiss-btn')) {
+        if (
+          e.target.closest('.note-dots-btn') ||
+          e.target.closest('.resize-handle') ||
+          e.target.closest('.note-dismiss-btn')
+        ) {
           return;
         }
         e.preventDefault();
         selectedId = note.id;
-        const rect = stage.getBoundingClientRect();
         const cRect = card.getBoundingClientRect();
         const startX = e.clientX;
         const startY = e.clientY;
-        const origL = cRect.left - rect.left;
-        const origT = cRect.top - rect.top;
+        const origL = cRect.left;
+        const origT = cRect.top;
 
         try { card.setPointerCapture(e.pointerId); } catch {}
 
         const onMove = (me) => {
-          const nl = clamp(origL + (me.clientX - startX), 6, Math.max(6, rect.width - cRect.width - 6));
-          const nt = clamp(origT + (me.clientY - startY), 6, Math.max(6, rect.height - 54));
-          note.x = Math.round(((nl / rect.width) * 100) * 10) / 10;
-          note.y = Math.round(((nt / rect.height) * 100) * 10) / 10;
+          const curW = window.innerWidth;
+          const curH = window.innerHeight;
+          const nl = clamp(origL + (me.clientX - startX), 4, Math.max(4, curW - cRect.width - 4));
+          const nt = clamp(origT + (me.clientY - startY), 4, Math.max(4, curH - 52));
+          note.x = Math.round(((nl / curW) * 100) * 10) / 10;
+          note.y = Math.round(((nt / curH) * 100) * 10) / 10;
           card.style.left = `${Math.round(nl)}px`;
           card.style.top = `${Math.round(nt)}px`;
-          if (document.activeElement !== el('ed-x')) el('ed-x').value = String(Math.round(note.x));
-          if (document.activeElement !== el('ed-y')) el('ed-y').value = String(Math.round(note.y));
         };
 
         const onUp = () => {
@@ -377,7 +399,6 @@
         e.preventDefault();
         e.stopPropagation();
         selectedId = note.id;
-        const rect = stage.getBoundingClientRect();
         const cRect = card.getBoundingClientRect();
         const sx = e.clientX;
         const sy = e.clientY;
@@ -387,8 +408,8 @@
         try { resize.setPointerCapture(e.pointerId); } catch {}
 
         const onMove = (me) => {
-          note.width = Math.round(clamp(ow + (me.clientX - sx), 140, rect.width - 20));
-          note.height = Math.round(clamp(oh + (me.clientY - sy), 56, rect.height - 20));
+          note.width = Math.round(clamp(ow + (me.clientX - sx), 150, window.innerWidth - 20));
+          note.height = Math.round(clamp(oh + (me.clientY - sy), 60, window.innerHeight - 20));
           card.style.width = `${note.width}px`;
           card.style.height = `${note.height}px`;
         };
@@ -458,16 +479,15 @@
   function renderMinimap() {
     const map = el('ed-minimap');
     map.replaceChildren();
-    const rect = stage.getBoundingClientRect();
-    const sw = Math.max(320, rect.width);
-    const sh = Math.max(260, rect.height);
+    const vw = Math.max(320, window.innerWidth);
+    const vh = Math.max(320, window.innerHeight);
 
     for (const note of [...notes].filter((n) => n.visible).sort((a, b) => a.zIndex - b.zIndex)) {
       const box = document.createElement('div');
       box.className = 'mm-note';
       if (note.id === selectedId) box.classList.add('selected');
-      const wPct = clamp((note.width / sw) * 100, 10, 95);
-      const hPct = clamp(((note.height || 76) / sh) * 100, 12, 95);
+      const wPct = clamp((note.width / vw) * 100, 10, 95);
+      const hPct = clamp(((note.height || 110) / vh) * 100, 12, 95);
       box.style.left = `${clamp(note.x, 0, 100 - wPct)}%`;
       box.style.top = `${clamp(note.y, 0, 100 - hPct)}%`;
       box.style.width = `${wPct}%`;
@@ -512,7 +532,9 @@
     const ul = el('ed-history-list');
     ul.replaceChildren();
     const q = el('ed-history-search').value.trim().toLowerCase();
-    const items = q ? archive.filter((r) => r.note.text.toLowerCase().includes(q) || r.reason.includes(q)) : archive;
+    const items = q
+      ? archive.filter((r) => r.note.text.toLowerCase().includes(q) || r.reason.includes(q))
+      : archive;
 
     if (items.length === 0) {
       const li = document.createElement('li');
@@ -563,6 +585,8 @@
     const ovBtn = el('demo-overlay-toggle');
     ovBtn.textContent = overlayVisible ? 'Overlay ON' : 'Overlay OFF';
     ovBtn.classList.toggle('ed-btn-on', overlayVisible);
+    toggleEditorBtn.textContent = editorVisible ? 'Hide Editor' : 'Open Editor';
+    editorEl.classList.toggle('hidden', !editorVisible);
 
     const note = getNote(selectedId);
     if (!note) return;
@@ -613,6 +637,27 @@
     if (menuNoteId) syncMenu();
     if (activeTab === 'history') renderHistory();
   }
+
+  function resetAll() {
+    closeMenu();
+    notes = initialNotes();
+    archive = [];
+    overlayVisible = true;
+    editorVisible = true;
+    globalOpacity = 1;
+    editorTheme = initialEditorTheme();
+    el('demo-global-opacity').value = '100';
+    el('demo-global-opacity-val').textContent = '100%';
+    selectedId = notes[0].id;
+    renderAll();
+  }
+
+  toggleEditorBtn.addEventListener('click', () => {
+    editorVisible = !editorVisible;
+    syncEditor();
+  });
+  el('hero-reset-btn').addEventListener('click', resetAll);
+  el('demo-reset-btn').addEventListener('click', resetAll);
 
   // Tabs
   el('ed-tab-notes').addEventListener('click', () => {
@@ -676,10 +721,10 @@
     notes.push({
       ...initialNotes()[0],
       id,
-      text: 'New floating note\nDrag me anywhere!',
-      x: 12 + (notes.length % 4) * 8,
-      y: 12 + (notes.length % 4) * 14,
-      width: 230,
+      text: 'New floating note\nDrag me anywhere over the page!',
+      x: 34 + (notes.length % 4) * 5,
+      y: 16 + (notes.length % 4) * 8,
+      width: 240,
       zIndex: nextZ(),
       timerDurationSec: 0,
       elapsedBeforePauseSec: 0,
@@ -693,7 +738,7 @@
   el('demo-dup-btn').addEventListener('click', () => {
     const n = getNote(selectedId);
     if (!n) return;
-    const copy = { ...n, id: `n-${Date.now()}`, x: clamp(n.x - 3, 2, 85), y: clamp(n.y + 6, 2, 80), zIndex: nextZ(), alerted: false };
+    const copy = { ...n, id: `n-${Date.now()}`, x: clamp(n.x + 3, 2, 85), y: clamp(n.y + 5, 10, 80), zIndex: nextZ(), alerted: false };
     notes.push(copy);
     selectedId = copy.id;
     renderAll();
@@ -721,18 +766,18 @@
   });
   el('ed-w').addEventListener('input', (e) => {
     const n = getNote(selectedId);
-    if (n) { n.width = clamp(Number(e.target.value) || 140, 140, 700); renderAll(); }
+    if (n) { n.width = clamp(Number(e.target.value) || 150, 150, 760); renderAll(); }
   });
   el('ed-h').addEventListener('input', (e) => {
     const n = getNote(selectedId);
     if (!n) return;
     const v = e.target.value.trim();
-    n.height = v === '' ? null : clamp(Number(v) || 56, 56, 420);
+    n.height = v === '' ? null : clamp(Number(v) || 60, 60, 500);
     renderAll();
   });
   el('ed-reset-right').addEventListener('click', () => {
     const n = getNote(selectedId);
-    if (n) { n.x = 64; n.y = 10; n.width = 280; n.height = null; renderAll(); }
+    if (n) { n.x = 79; n.y = 12; n.width = 248; n.height = null; renderAll(); }
   });
   el('ed-front-btn').addEventListener('click', () => {
     const n = getNote(selectedId);
@@ -874,20 +919,7 @@
     renderHistory();
   });
 
-  el('demo-reset-btn').addEventListener('click', () => {
-    closeMenu();
-    notes = initialNotes();
-    archive = [];
-    overlayVisible = true;
-    globalOpacity = 1;
-    editorTheme = initialEditorTheme();
-    el('demo-global-opacity').value = '100';
-    el('demo-global-opacity-val').textContent = '100%';
-    selectedId = notes[0].id;
-    renderAll();
-  });
-
-  // Quick ... popup bindings (never auto-closes while editing)
+  // Quick ... popup bindings (stays open while editing!)
   el('dqm-hue').addEventListener('input', (e) => {
     const n = getNote(menuNoteId);
     if (!n) return;
@@ -939,18 +971,6 @@
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeMenu();
-  });
-
-  // Copy buttons
-  document.querySelectorAll('.copy-btn').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(btn.getAttribute('data-copy') || '');
-        const orig = btn.textContent;
-        btn.textContent = 'Copied!';
-        setTimeout(() => { btn.textContent = orig; }, 1400);
-      } catch {}
-    });
   });
 
   // Timer + OS Clock ticker
