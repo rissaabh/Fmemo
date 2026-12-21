@@ -1036,6 +1036,27 @@
     if (changed) renderAll();
   }, 400);
 
+  // First-load Welcome Intro modal
+  const welcomeModal = el('welcome-intro');
+  const closeWelcome = (hideOverlay = false) => {
+    welcomeModal.classList.add('hidden');
+    try { sessionStorage.setItem('fmemo_welcome_seen', '1'); } catch {}
+    if (hideOverlay) {
+      overlayVisible = false;
+      renderAll();
+    }
+  };
+  try {
+    if (sessionStorage.getItem('fmemo_welcome_seen') === '1') {
+      welcomeModal.classList.add('hidden');
+    }
+  } catch {}
+  el('welcome-try-btn').addEventListener('click', () => closeWelcome(false));
+  el('welcome-hide-btn').addEventListener('click', () => closeWelcome(true));
+  welcomeModal.addEventListener('click', (e) => {
+    if (e.target === welcomeModal) closeWelcome(false);
+  });
+
   window.addEventListener('resize', renderStage);
   renderAll();
 })();

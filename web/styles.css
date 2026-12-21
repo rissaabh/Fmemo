@@ -960,6 +960,56 @@ body {
   font-weight: 600;
 }
 
+/* First-load Welcome Intro Modal */
+.welcome-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(7, 10, 14, 0.72);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.welcome-card {
+  width: min(460px, 100%);
+  background: rgba(18, 25, 33, 0.98);
+  border: 1px solid rgba(126, 242, 230, 0.35);
+  border-radius: 18px;
+  padding: 28px 26px 24px;
+  text-align: center;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.welcome-card h2 {
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.welcome-card p {
+  font-size: 13.5px;
+  color: #cfe0e7;
+  line-height: 1.55;
+}
+
+.welcome-card .welcome-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.welcome-actions {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
 @media (max-width: 900px) {
   .ed-workspace,
   .ed-grid-2 {
