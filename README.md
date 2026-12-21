@@ -1,6 +1,6 @@
 # Fmemo
 
-**Fmemo** is a 100% local, private, open-source (MIT) cross-platform desktop app for floating, click-through screen notes — like closed captions on a YouTube video.
+**Fmemo** is a 100% local, private, open-source (MIT) cross-platform desktop app for floating, click-through screen notes.
 
 Repository: [rissaabh/Fmemo](https://github.com/rissaabh/Fmemo)
 
