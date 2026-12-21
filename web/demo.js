@@ -192,20 +192,107 @@
   let selectedId = notes[0].id;
   let menuNoteId = null;
   let activeTab = 'notes';
-  const completedTasks = { move: false, resize: false, color: false };
+  // Guided interactive tutorial state: 0 = move, 1 = resize, 2 = color, 3 = done/off
+  let tourStep = 0;
+
+  const TOUR_STEPS = [
+    {
+      badge: 'Step 1 of 3',
+      title: 'Move this note',
+      body: 'Drag this note anywhere on the page using your mouse (or grab ⋮⋮).',
+    },
+    {
+      badge: 'Step 2 of 3',
+      title: 'Resize it',
+      body: 'Grab the glowing ◢ corner and drag to change its width and height.',
+    },
+    {
+      badge: 'Step 3 of 3',
+      title: 'Change its color',
+      body: 'Click ⋯ on the note and slide Color Hue or pick any color.',
+    },
+  ];
+
+  function clearTourHighlight() {
+    document.querySelectorAll('.tour-target').forEach((n) => n.classList.remove('tour-target'));
+  }
+
+  function positionTourTip() {
+    const tip = el('tour-tip');
+    clearTourHighlight();
+
+    if (tourStep >= TOUR_STEPS.length || !overlayVisible) {
+      tip.classList.add('hidden');
+      return;
+    }
+
+    const firstNote = notes.find((n) => n.visible);
+    if (!firstNote) {
+      tip.classList.add('hidden');
+      return;
+    }
+
+    const card = layer.querySelector(`[data-note-id="${firstNote.id}"]`);
+    if (!card) {
+      tip.classList.add('hidden');
+      return;
+    }
+
+    let target = card;
+    if (tourStep === 1) {
+      target = card.querySelector('.resize-handle') || card;
+    } else if (tourStep === 2) {
+      target = card.querySelector('.note-dots-btn') || card;
+    }
+
+    target.classList.add('tour-target');
+    const step = TOUR_STEPS[tourStep];
+    el('tour-step-badge').textContent = step.badge;
+    el('tour-title').textContent = step.title;
+    el('tour-body').textContent = step.body;
+    el('tour-skip-btn').textContent = 'Skip';
+
+    const rect = target.getBoundingClientRect();
+    const tipW = 264;
+    const tipH = 112;
+    const left = clamp(rect.left, 12, Math.max(12, window.innerWidth - tipW - 12));
+    const belowTop = rect.bottom + 14;
+    const top =
+      belowTop + tipH < window.innerHeight - 12
+        ? belowTop
+        : Math.max(66, rect.top - tipH - 14);
+    tip.style.left = `${Math.round(left)}px`;
+    tip.style.top = `${Math.round(top)}px`;
+    tip.classList.remove('hidden');
+  }
+
+  function advanceTourFrom(expectedKey) {
+    if (
+      (expectedKey === 'move' && tourStep === 0) ||
+      (expectedKey === 'resize' && tourStep === 1) ||
+      (expectedKey === 'color' && tourStep === 2)
+    ) {
+      tourStep += 1;
+      if (tourStep >= TOUR_STEPS.length) {
+        clearTourHighlight();
+        const tip = el('tour-tip');
+        el('tour-step-badge').textContent = 'Done!';
+        el('tour-title').textContent = 'You got it';
+        el('tour-body').textContent =
+          'Now try the Editor below for timers, OS alarms, color grading, and History.';
+        el('tour-skip-btn').textContent = 'Close';
+        tip.classList.remove('hidden');
+        setTimeout(() => {
+          if (tourStep >= TOUR_STEPS.length) tip.classList.add('hidden');
+        }, 4200);
+      } else {
+        positionTourTip();
+      }
+    }
+  }
 
   function markTaskDone(key) {
-    if (completedTasks[key]) return;
-    completedTasks[key] = true;
-    const chip = el(`task-${key}`);
-    if (chip) {
-      chip.classList.add('done');
-      chip.textContent = chip.textContent.replace('○', '✓');
-    }
-    if (completedTasks.move && completedTasks.resize && completedTasks.color) {
-      const label = document.querySelector('.try-label');
-      if (label) label.textContent = 'All done!';
-    }
+    advanceTourFrom(key);
   }
 
   function getNote(id) {
@@ -305,6 +392,7 @@
     for (const note of visible) {
       const card = document.createElement('section');
       card.className = 'note-card';
+      card.dataset.noteId = note.id;
       if (note.id === selectedId) card.classList.add('selected');
       if (note.softBg) card.classList.add('soft-bg');
       if (note.showBorder) card.classList.add('has-border');
@@ -680,6 +768,7 @@
     syncEditor();
     if (menuNoteId) syncMenu();
     if (activeTab === 'history') renderHistory();
+    positionTourTip();
   }
 
   function resetAll() {
@@ -702,6 +791,16 @@
   });
   el('hero-reset-btn').addEventListener('click', resetAll);
   el('demo-reset-btn').addEventListener('click', resetAll);
+  el('tour-skip-btn').addEventListener('click', () => {
+    tourStep = TOUR_STEPS.length;
+    clearTourHighlight();
+    el('tour-tip').classList.add('hidden');
+  });
+  el('start-tour-btn').addEventListener('click', () => {
+    tourStep = 0;
+    overlayVisible = true;
+    renderAll();
+  });
 
   // Tabs
   el('ed-tab-notes').addEventListener('click', () => {

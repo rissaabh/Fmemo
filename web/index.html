@@ -70,13 +70,9 @@
           <button id="hero-reset-btn" type="button" class="btn btn-ghost">
             Reset Layout
           </button>
-        </div>
-
-        <div id="try-tasks" class="try-tasks" aria-label="Interactive quick tasks">
-          <span class="try-label">Try it:</span>
-          <span id="task-move" class="try-chip">○ Drag a note to move</span>
-          <span id="task-resize" class="try-chip">○ Drag ◢ to resize</span>
-          <span id="task-color" class="try-chip">○ Click ⋯ to change color</span>
+          <button id="start-tour-btn" type="button" class="btn btn-ghost">
+            Start Tutorial
+          </button>
         </div>
       </section>
 
@@ -354,6 +350,16 @@
         <span>Delete note</span>
         <span>×</span>
       </button>
+    </div>
+
+    <!-- Interactive Step-by-Step Guided Tutorial Tooltip -->
+    <div id="tour-tip" class="tour-tip hidden" role="dialog" aria-live="polite" aria-label="Interactive tutorial">
+      <div class="tour-top">
+        <span id="tour-step-badge" class="tour-badge">Step 1 of 3</span>
+        <button id="tour-skip-btn" type="button" class="tour-skip">Skip</button>
+      </div>
+      <div id="tour-title" class="tour-title">Move a note</div>
+      <p id="tour-body" class="tour-body">Drag this note anywhere on the page using your mouse (or ⋮⋮).</p>
     </div>
 
     <footer class="footer">
