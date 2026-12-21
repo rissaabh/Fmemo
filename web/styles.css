@@ -158,6 +158,49 @@ body {
   gap: 10px;
 }
 
+/* Blur & freeze background while tutorial is running */
+.tour-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(6, 10, 14, 0.56);
+  backdrop-filter: blur(5px);
+  pointer-events: auto;
+}
+
+body.tour-active {
+  overflow: hidden;
+}
+
+body.tour-active .page-canvas,
+body.tour-active .nav,
+body.tour-active .footer {
+  pointer-events: none;
+  user-select: none;
+}
+
+body.tour-active .demo-notes-layer {
+  z-index: 99980 !important;
+}
+
+body.tour-active .note-card:not(.tour-active-note) {
+  pointer-events: none;
+  filter: blur(3px) brightness(0.65);
+}
+
+.note-card.tour-active-note {
+  position: fixed !important;
+  z-index: 99995 !important;
+  pointer-events: auto !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+/* Ensure the ... menu stays above the tutorial blur during Step 3 */
+body.tour-active .quick-menu {
+  z-index: 99998 !important;
+}
+
 /* Interactive Guided Tutorial Coachmark & Pulse Highlight */
 @keyframes tour-pulse {
   0%, 100% {
@@ -178,12 +221,12 @@ body {
 .tour-tip {
   position: fixed;
   z-index: 100000;
-  width: 264px;
+  width: 268px;
   padding: 13px 15px;
   border-radius: 13px;
-  background: rgba(13, 21, 28, 0.97);
-  border: 1px solid rgba(126, 242, 230, 0.55);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.68), 0 0 24px rgba(126, 242, 230, 0.14);
+  background: rgba(13, 21, 28, 0.98);
+  border: 1px solid rgba(126, 242, 230, 0.6);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72), 0 0 24px rgba(126, 242, 230, 0.16);
   color: var(--text);
   pointer-events: auto;
 }
@@ -204,16 +247,18 @@ body {
 }
 
 .tour-skip {
-  border: none;
-  background: transparent;
-  color: var(--muted);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #edf4f7;
   font-size: 11px;
   font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
   cursor: pointer;
 }
 
 .tour-skip:hover {
-  color: var(--text);
+  background: rgba(255, 255, 255, 0.16);
 }
 
 .tour-title {

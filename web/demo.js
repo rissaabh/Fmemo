@@ -215,28 +215,51 @@
 
   function clearTourHighlight() {
     document.querySelectorAll('.tour-target').forEach((n) => n.classList.remove('tour-target'));
+    document
+      .querySelectorAll('.tour-active-note')
+      .forEach((n) => n.classList.remove('tour-active-note'));
+  }
+
+  function endTour() {
+    tourStep = TOUR_STEPS.length;
+    clearTourHighlight();
+    layer.style.zIndex = '';
+    document.body.classList.remove('tour-active');
+    el('tour-backdrop').classList.add('hidden');
   }
 
   function positionTourTip() {
     const tip = el('tour-tip');
+    const backdrop = el('tour-backdrop');
     clearTourHighlight();
 
     if (tourStep >= TOUR_STEPS.length || !overlayVisible) {
+      document.body.classList.remove('tour-active');
+      backdrop.classList.add('hidden');
       tip.classList.add('hidden');
       return;
     }
 
     const firstNote = notes.find((n) => n.visible);
     if (!firstNote) {
+      document.body.classList.remove('tour-active');
+      backdrop.classList.add('hidden');
       tip.classList.add('hidden');
       return;
     }
 
     const card = layer.querySelector(`[data-note-id="${firstNote.id}"]`);
     if (!card) {
+      document.body.classList.remove('tour-active');
+      backdrop.classList.add('hidden');
       tip.classList.add('hidden');
       return;
     }
+
+    document.body.classList.add('tour-active');
+    backdrop.classList.remove('hidden');
+    layer.style.zIndex = '99980';
+    card.classList.add('tour-active-note');
 
     let target = card;
     if (tourStep === 1) {
@@ -250,7 +273,7 @@
     el('tour-step-badge').textContent = step.badge;
     el('tour-title').textContent = step.title;
     el('tour-body').textContent = step.body;
-    el('tour-skip-btn').textContent = 'Skip';
+    el('tour-skip-btn').textContent = 'Skip Tutorial';
 
     const rect = target.getBoundingClientRect();
     const tipW = 264;
@@ -274,12 +297,12 @@
     ) {
       tourStep += 1;
       if (tourStep >= TOUR_STEPS.length) {
-        clearTourHighlight();
+        endTour();
         const tip = el('tour-tip');
         el('tour-step-badge').textContent = 'Done!';
         el('tour-title').textContent = 'You got it';
         el('tour-body').textContent =
-          'Now try the Editor below for timers, OS alarms, color grading, and History.';
+          'Everything is unlocked. Try the Editor for timers, OS alarms, color grading, and History.';
         el('tour-skip-btn').textContent = 'Close';
         tip.classList.remove('hidden');
         setTimeout(() => {
@@ -792,8 +815,7 @@
   el('hero-reset-btn').addEventListener('click', resetAll);
   el('demo-reset-btn').addEventListener('click', resetAll);
   el('tour-skip-btn').addEventListener('click', () => {
-    tourStep = TOUR_STEPS.length;
-    clearTourHighlight();
+    endTour();
     el('tour-tip').classList.add('hidden');
   });
   el('start-tour-btn').addEventListener('click', () => {
@@ -1115,7 +1137,14 @@
     if (!menu.contains(e.target) && !e.target.closest('.note-dots-btn')) closeMenu();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeMenu();
+    if (e.key === 'Escape') {
+      if (!menu.classList.contains('hidden')) {
+        closeMenu();
+      } else if (tourStep < TOUR_STEPS.length) {
+        endTour();
+        el('tour-tip').classList.add('hidden');
+      }
+    }
   });
 
   // Timer + OS Clock ticker
