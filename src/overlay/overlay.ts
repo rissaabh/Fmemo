@@ -7,6 +7,7 @@ let menuNoteId: string | null = null;
 let isResizingOrDragging = false;
 let lastIgnoreMouse = true;
 let lastInteractiveMode = false;
+let colorPickerOpen = false;
 
 function updateIgnoreMouse(ignore: boolean): void {
   if (currentState?.interactiveMode || isResizingOrDragging) {
@@ -92,6 +93,8 @@ function getMenuNote(): NoteItem | null {
 
 function closeMenu(): void {
   menuNoteId = null;
+  colorPickerOpen = false;
+  window.api.setOverlayOnTop(true);
   document.body.classList.remove('menu-open');
   el<HTMLElement>('overlay-menu').classList.add('hidden');
   updateIgnoreMouse(true);
@@ -417,6 +420,9 @@ function bindEvents(): void {
   document.addEventListener(
     'pointerdown',
     (event) => {
+      if (colorPickerOpen) {
+        return;
+      }
       const menu = el<HTMLElement>('overlay-menu');
       if (menu.classList.contains('hidden')) {
         return;
@@ -428,6 +434,30 @@ function bindEvents(): void {
     },
     true
   );
+
+  // Drop screen-saver always-on-top while any native color picker is open
+  // so the OS palette appears cleanly IN FRONT of the popup menu.
+  for (const pickerId of ['oqm-text', 'oqm-bg', 'oqm-border']) {
+    const picker = el<HTMLInputElement>(pickerId);
+    picker.addEventListener('pointerdown', () => {
+      colorPickerOpen = true;
+      window.api.setOverlayOnTop(false);
+    });
+    picker.addEventListener('focus', () => {
+      colorPickerOpen = true;
+      window.api.setOverlayOnTop(false);
+    });
+    picker.addEventListener('change', () => {
+      colorPickerOpen = false;
+      window.api.setOverlayOnTop(true);
+    });
+    picker.addEventListener('blur', () => {
+      setTimeout(() => {
+        colorPickerOpen = false;
+        window.api.setOverlayOnTop(true);
+      }, 180);
+    });
+  }
 
   el<HTMLInputElement>('oqm-hue').addEventListener('input', (e) => {
     const note = getMenuNote();

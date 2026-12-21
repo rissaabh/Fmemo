@@ -57,6 +57,9 @@ const api: MemoApi = {
   setOverlayIgnoreMouse: (ignore: boolean): void => {
     ipcRenderer.send('memo:overlay-ignore-mouse', ignore);
   },
+  setOverlayOnTop: (onTop: boolean): void => {
+    ipcRenderer.send('memo:overlay-on-top', onTop);
+  },
   openEditorForNote: (id: string): Promise<void> =>
     ipcRenderer.invoke('memo:open-editor-for-note', id) as Promise<void>,
   exportJson: (): Promise<boolean> =>

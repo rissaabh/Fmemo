@@ -196,9 +196,9 @@ body.tour-active .note-card:not(.tour-active-note) {
   opacity: 1 !important;
 }
 
-/* Ensure the ... menu stays above the tutorial blur during Step 3 */
+/* Ensure the ... menu stays above both the tutorial blur and tooltip */
 body.tour-active .quick-menu {
-  z-index: 99998 !important;
+  z-index: 100002 !important;
 }
 
 /* Interactive Guided Tutorial Coachmark & Pulse Highlight */

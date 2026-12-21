@@ -190,6 +190,7 @@ export interface MemoApi {
   updateSettings: (patch: SettingsPatch) => Promise<MemoStore>;
   setInteractiveMode: (enabled: boolean) => Promise<boolean>;
   setOverlayIgnoreMouse: (ignore: boolean) => void;
+  setOverlayOnTop: (onTop: boolean) => void;
   openEditorForNote: (id: string) => Promise<void>;
   exportJson: () => Promise<boolean>;
   importJson: () => Promise<MemoStore | null>;

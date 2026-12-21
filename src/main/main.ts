@@ -651,6 +651,20 @@ function registerIpcHandlers(): void {
     setClickThrough(overlayWindow, Boolean(rawIgnore));
   });
 
+  // Temporarily drop screen-saver always-on-top while a native color picker opens
+  // so the OS palette renders cleanly IN FRONT of the overlay popup menu.
+  ipcMain.on('memo:overlay-on-top', (_event, rawOnTop: unknown) => {
+    if (!overlayWindow || overlayWindow.isDestroyed()) {
+      return;
+    }
+    const onTop = Boolean(rawOnTop);
+    if (onTop) {
+      overlayWindow.setAlwaysOnTop(true, 'screen-saver');
+    } else {
+      overlayWindow.setAlwaysOnTop(false);
+    }
+  });
+
   ipcMain.handle('memo:open-editor-for-note', (_event, rawId: unknown): void => {
     const id = sanitizeNoteId(rawId);
     applyInteractiveMode(false);
@@ -699,8 +713,45 @@ app.whenReady().then(() => {
   }
 
   storeFilePath = path.join(app.getPath('userData'), STORE_FILENAME);
+  const historyFilePath = path.join(app.getPath('userData'), HISTORY_FILENAME);
+
+  // Patch-safe backup: snapshot existing notes & history whenever app version changes
+  // so updating/installing a new patch can never silently wipe user data.
+  try {
+    const backupDir = path.join(app.getPath('userData'), 'backups');
+    const safeVer = app.getVersion().replace(/[^0-9a-zA-Z._-]/g, '_');
+    const versionMarker = path.join(backupDir, '.last-version');
+    const prevVersion = fs.existsSync(versionMarker)
+      ? fs.readFileSync(versionMarker, 'utf8').trim()
+      : '';
+
+    if (prevVersion !== safeVer) {
+      fs.mkdirSync(backupDir, { recursive: true });
+      const tag = `${prevVersion || 'pre'}-to-${safeVer}-${Date.now()}`;
+      if (fs.existsSync(storeFilePath)) {
+        fs.copyFileSync(storeFilePath, path.join(backupDir, `memo-${tag}.json`));
+      }
+      if (fs.existsSync(historyFilePath)) {
+        fs.copyFileSync(historyFilePath, path.join(backupDir, `memo-history-${tag}.json`));
+      }
+      fs.writeFileSync(versionMarker, safeVer, 'utf8');
+
+      // Keep at most 10 backup files so disk stays tidy.
+      const backupFiles = fs
+        .readdirSync(backupDir)
+        .filter((f) => f.endsWith('.json'))
+        .map((f) => ({ name: f, mtime: fs.statSync(path.join(backupDir, f)).mtimeMs }))
+        .sort((a, b) => b.mtime - a.mtime);
+      for (const old of backupFiles.slice(10)) {
+        fs.unlinkSync(path.join(backupDir, old.name));
+      }
+    }
+  } catch (err) {
+    console.error('[Fmemo] Backup before upgrade failed:', err);
+  }
+
   store = loadStore(storeFilePath);
-  historyStore = new HistoryStore(path.join(app.getPath('userData'), HISTORY_FILENAME));
+  historyStore = new HistoryStore(historyFilePath);
   pruneExpiredArchive(store, historyStore, Date.now());
 
   installSecurityGuards();
