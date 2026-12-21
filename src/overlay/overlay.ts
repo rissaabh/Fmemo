@@ -92,6 +92,7 @@ function getMenuNote(): NoteItem | null {
 
 function closeMenu(): void {
   menuNoteId = null;
+  document.body.classList.remove('menu-open');
   el<HTMLElement>('overlay-menu').classList.add('hidden');
   updateIgnoreMouse(true);
 }
@@ -120,6 +121,7 @@ function openMenu(note: NoteItem, anchor: HTMLElement): void {
   const top = Math.min(window.innerHeight - 330, Math.max(10, rect.top));
   menu.style.setProperty('--qm-left', `${Math.round(left)}px`);
   menu.style.setProperty('--qm-top', `${Math.round(top)}px`);
+  document.body.classList.add('menu-open');
   menu.classList.remove('hidden');
 }
 
@@ -362,6 +364,7 @@ function renderState(state: OverlayStatePayload): void {
   root.replaceChildren();
 
   if (!state.overlayVisible) {
+    closeMenu();
     return;
   }
 
@@ -405,16 +408,26 @@ function bindEvents(): void {
     }
   });
 
-  document.addEventListener('click', (event) => {
-    const menu = el<HTMLElement>('overlay-menu');
-    if (menu.classList.contains('hidden')) {
-      return;
-    }
-    const target = event.target as HTMLElement;
-    if (!menu.contains(target) && !target.closest('.note-dots-btn')) {
-      closeMenu();
-    }
+  el<HTMLButtonElement>('oqm-close').addEventListener('click', () => {
+    closeMenu();
   });
+
+  // Use capture-phase pointerdown so clicks outside the menu close it immediately
+  // even when body/window had transparent areas.
+  document.addEventListener(
+    'pointerdown',
+    (event) => {
+      const menu = el<HTMLElement>('overlay-menu');
+      if (menu.classList.contains('hidden')) {
+        return;
+      }
+      const target = event.target as HTMLElement;
+      if (!menu.contains(target) && !target.closest('.note-dots-btn')) {
+        closeMenu();
+      }
+    },
+    true
+  );
 
   el<HTMLInputElement>('oqm-hue').addEventListener('input', (e) => {
     const note = getMenuNote();
@@ -462,7 +475,9 @@ function bindEvents(): void {
   });
   el<HTMLButtonElement>('oqm-edit').addEventListener('click', () => {
     const note = getMenuNote();
-    if (note) void window.api.openEditorForNote(note.id);
+    if (!note) return;
+    closeMenu();
+    void window.api.openEditorForNote(note.id);
   });
   el<HTMLButtonElement>('oqm-delete').addEventListener('click', () => {
     const note = getMenuNote();

@@ -18,7 +18,10 @@
     <main id="overlay-root" class="overlay-root" aria-live="polite"></main>
 
     <div id="overlay-menu" class="quick-menu hidden" role="menu" aria-label="Customize note">
-      <div class="qm-head">Note Color &amp; Options</div>
+      <div class="qm-head">
+        <span>Note Color &amp; Options</span>
+        <button id="oqm-close" type="button" class="qm-close-btn" aria-label="Close menu">×</button>
+      </div>
       <label class="qm-field" for="oqm-hue">
         <span>Color Hue</span>
         <input id="oqm-hue" class="hue-slider" type="range" min="0" max="360" step="1" />

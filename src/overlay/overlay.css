@@ -21,7 +21,8 @@ body {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Ubuntu, sans-serif;
 }
 
-body.interactive {
+body.interactive,
+body.menu-open {
   pointer-events: auto;
 }
 
@@ -267,11 +268,28 @@ body.interactive .resize-handle {
 }
 
 .qm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.7px;
   color: #9bb1be;
+}
+
+.qm-close-btn {
+  border: none;
+  background: transparent;
+  color: #b7c8d3;
+  font-size: 17px;
+  line-height: 1;
+  padding: 0 3px;
+  cursor: pointer;
+}
+
+.qm-close-btn:hover {
+  color: #ffffff;
 }
 
 .qm-field {
