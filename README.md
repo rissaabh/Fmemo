@@ -2,7 +2,7 @@
 
 **Fmemo** is a 100% local, private, open-source (MIT) cross-platform desktop app for floating, click-through screen notes.
 
-Repository: [rissaabh/Fmemo](https://github.com/rissaabh/Fmemo)
+Repository: [rissaabh/Fmemo](https://github.com/rissaabh/Fmemo) · Patch notes: [CHANGELOG.md](./CHANGELOG.md)
 
 ---
 
@@ -41,7 +41,7 @@ Repository: [rissaabh/Fmemo](https://github.com/rissaabh/Fmemo)
 - **Strict CSP:** `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'`.
 - **Network lockout:** `session.defaultSession.webRequest.onBeforeRequest` cancels every non-local request (`devtools://` only allowed when unpackaged).
 - **Electron hardening:** `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, typed `window.api` via `contextBridge`, runtime validation on every IPC handler, and blocked `window.open` / external navigation.
-- **Atomic writes:** Both `memo.json` and `memo-history.json` write to a temp file and rename atomically. Corrupt files are backed up rather than silently overwritten.
+- **Atomic writes & patch-safe backups:** Both `memo.json` and `memo-history.json` write to a temp file and rename atomically. Corrupt files are backed up rather than silently overwritten, and version upgrades automatically snapshot existing data into `userData/backups/` (retaining the latest 10 backups).
 
 ---
 
@@ -84,11 +84,29 @@ Packaged outputs are written to `release/`.
 
 ---
 
+## Interactive Web Demo (`web/`)
+
+The [`web/`](./web) folder contains a zero-dependency static landing page where the **entire website acts as a live Fmemo overlay**:
+- Every page section floats as a real draggable, resizable, color-gradable note controlled from the built-in Editor.
+- Includes a 3-step guided spotlight tutorial (Move → Resize → Change Color) with background blur, freeze, **`Skip Tutorial`**, and **`Start Tutorial`** replay.
+- Host directly on GitHub Pages, Vercel, or Cloudflare Pages, or open `web/index.html` locally.
+
+---
+
 ## Project Structure
 
 ```text
+assets/
+├── icon.svg             # 2C Minimal Bold vector logo
+├── icon.png             # 256×256 transparent PNG (tray / Linux)
+└── icon.ico             # Windows app & shortcut icon
 scripts/
 └── copy-static.mjs      # Copies HTML/CSS assets into dist/
+web/
+├── index.html           # Full-page live overlay website
+├── styles.css           # Responsive theme, tour blur & popup styles
+├── demo.js              # Interactive notes, editor & guided tutorial
+└── icon.svg             # Self-contained copy of the 2C icon
 src/
 ├── shared/
 │   ├── constants.ts     # APP_NAME ('Fmemo'), filenames, repo metadata
@@ -102,7 +120,7 @@ src/
 │   ├── storage.ts       # memo.json + 30-item archive + overflow trigger
 │   ├── history.ts       # Lazy-loaded memo-history.json overflow tier
 │   ├── startup.ts       # Cross-platform launch-at-boot helper
-│   └── tray.ts          # System tray menu & generated local icon
+│   └── tray.ts          # System tray menu & app icon loader
 ├── preload/
 │   └── preload.ts       # Typed contextBridge API (window.api)
 ├── overlay/             # Transparent click-through overlay (vanilla HTML/CSS/TS)
