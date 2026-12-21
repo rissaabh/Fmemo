@@ -192,6 +192,21 @@
   let selectedId = notes[0].id;
   let menuNoteId = null;
   let activeTab = 'notes';
+  const completedTasks = { move: false, resize: false, color: false };
+
+  function markTaskDone(key) {
+    if (completedTasks[key]) return;
+    completedTasks[key] = true;
+    const chip = el(`task-${key}`);
+    if (chip) {
+      chip.classList.add('done');
+      chip.textContent = chip.textContent.replace('○', '✓');
+    }
+    if (completedTasks.move && completedTasks.resize && completedTasks.color) {
+      const label = document.querySelector('.try-label');
+      if (label) label.textContent = 'All done!';
+    }
+  }
 
   function getNote(id) {
     return notes.find((n) => n.id === id) || null;
@@ -343,6 +358,9 @@
           note.y = Math.round(((nt / curH) * 100) * 10) / 10;
           card.style.left = `${Math.round(nl)}px`;
           card.style.top = `${Math.round(nt)}px`;
+          if (Math.abs(me.clientX - startX) > 6 || Math.abs(me.clientY - startY) > 6) {
+            markTaskDone('move');
+          }
         };
 
         const onUp = () => {
@@ -435,6 +453,9 @@
           note.height = Math.round(clamp(oh + (me.clientY - sy), 60, window.innerHeight - 20));
           card.style.width = `${note.width}px`;
           card.style.height = `${note.height}px`;
+          if (Math.abs(me.clientX - sx) > 6 || Math.abs(me.clientY - sy) > 6) {
+            markTaskDone('resize');
+          }
         };
 
         const onUp = () => {
@@ -814,15 +835,15 @@
   // Per-note Color & Style
   el('ed-n-text').addEventListener('input', (e) => {
     const n = getNote(selectedId);
-    if (n) { n.color = e.target.value; renderAll(); }
+    if (n) { n.color = e.target.value; markTaskDone('color'); renderAll(); }
   });
   el('ed-n-bg').addEventListener('input', (e) => {
     const n = getNote(selectedId);
-    if (n) { n.bgColor = e.target.value; renderAll(); }
+    if (n) { n.bgColor = e.target.value; markTaskDone('color'); renderAll(); }
   });
   el('ed-n-border').addEventListener('input', (e) => {
     const n = getNote(selectedId);
-    if (n) { n.borderColor = e.target.value; renderAll(); }
+    if (n) { n.borderColor = e.target.value; markTaskDone('color'); renderAll(); }
   });
   el('ed-n-hue').addEventListener('input', (e) => {
     const n = getNote(selectedId);
@@ -830,6 +851,7 @@
     n.hue = Number(e.target.value);
     n.bgColor = hslToHex(n.hue, 44, 17);
     n.borderColor = hslToHex(n.hue, 58, 76);
+    markTaskDone('color');
     renderAll();
   });
   el('ed-n-font').addEventListener('change', (e) => {
@@ -949,19 +971,20 @@
     n.hue = Number(e.target.value);
     n.bgColor = hslToHex(n.hue, 44, 17);
     n.borderColor = hslToHex(n.hue, 58, 76);
+    markTaskDone('color');
     renderAll();
   });
   el('dqm-text').addEventListener('input', (e) => {
     const n = getNote(menuNoteId);
-    if (n) { n.color = e.target.value; renderAll(); }
+    if (n) { n.color = e.target.value; markTaskDone('color'); renderAll(); }
   });
   el('dqm-bg').addEventListener('input', (e) => {
     const n = getNote(menuNoteId);
-    if (n) { n.bgColor = e.target.value; renderAll(); }
+    if (n) { n.bgColor = e.target.value; markTaskDone('color'); renderAll(); }
   });
   el('dqm-border').addEventListener('input', (e) => {
     const n = getNote(menuNoteId);
-    if (n) { n.borderColor = e.target.value; renderAll(); }
+    if (n) { n.borderColor = e.target.value; markTaskDone('color'); renderAll(); }
   });
   el('dqm-opacity').addEventListener('input', (e) => {
     const n = getNote(menuNoteId);
@@ -1035,27 +1058,6 @@
     }
     if (changed) renderAll();
   }, 400);
-
-  // First-load Welcome Intro modal
-  const welcomeModal = el('welcome-intro');
-  const closeWelcome = (hideOverlay = false) => {
-    welcomeModal.classList.add('hidden');
-    try { sessionStorage.setItem('fmemo_welcome_seen', '1'); } catch {}
-    if (hideOverlay) {
-      overlayVisible = false;
-      renderAll();
-    }
-  };
-  try {
-    if (sessionStorage.getItem('fmemo_welcome_seen') === '1') {
-      welcomeModal.classList.add('hidden');
-    }
-  } catch {}
-  el('welcome-try-btn').addEventListener('click', () => closeWelcome(false));
-  el('welcome-hide-btn').addEventListener('click', () => closeWelcome(true));
-  welcomeModal.addEventListener('click', (e) => {
-    if (e.target === welcomeModal) closeWelcome(false);
-  });
 
   window.addEventListener('resize', renderStage);
   renderAll();

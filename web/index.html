@@ -71,6 +71,13 @@
             Reset Layout
           </button>
         </div>
+
+        <div id="try-tasks" class="try-tasks" aria-label="Interactive quick tasks">
+          <span class="try-label">Try it:</span>
+          <span id="task-move" class="try-chip">○ Drag a note to move</span>
+          <span id="task-resize" class="try-chip">○ Drag ◢ to resize</span>
+          <span id="task-color" class="try-chip">○ Click ⋯ to change color</span>
+        </div>
       </section>
 
       <!-- Real Fmemo Editor Window (controls every note on the entire website!) -->
@@ -355,30 +362,6 @@
         github.com/rissaabh/Fmemo
       </a>
     </footer>
-
-    <!-- First-load Welcome Intro Overlay -->
-    <div id="welcome-intro" class="welcome-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
-      <div class="welcome-card">
-        <img src="./icon.svg" alt="Fmemo" width="48" height="48" />
-        <h2 id="welcome-title">Welcome to Fmemo</h2>
-        <p>
-          Fmemo floats lightweight, click-through notes over any app or fullscreen video —
-          so reminders, timers, and alarms stay visible without blocking your mouse.
-        </p>
-        <p class="welcome-sub">
-          Everything floating around this page is a live interactive note. Try it with the
-          overlay on, or hide it to view the clean page first.
-        </p>
-        <div class="welcome-actions">
-          <button id="welcome-try-btn" type="button" class="btn btn-primary">
-            Explore with Overlay
-          </button>
-          <button id="welcome-hide-btn" type="button" class="btn btn-secondary">
-            Hide Overlay First
-          </button>
-        </div>
-      </div>
-    </div>
 
     <script src="./demo.js"></script>
   </body>
